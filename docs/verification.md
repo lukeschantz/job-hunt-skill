@@ -43,3 +43,9 @@ The opening snapshot is populated from the actual saved workspace records. Start
 The helper request handler and browser host client are tested against real temporary files without starting a network listener. Checks cover direct saves, backups, preserved notes, stale content/revisions, concurrent edits, token/host/origin guards and document path isolation. Starting the actual helper for the person's private folder requires permission. A live browser save and agent readback remain pending until then.
 
 All 13 local-helper handler/client checks pass against actual temporary files without a network listener, alongside the 46 existing protocol checks. Additional cases cover a concurrent edit during file flush, verified orphan-lock recovery, the configured bound origin and failed-startup retry status. No helper listener has been started for the real workspace pending approval.
+
+## Live helper verification
+
+On December 9, 2026, after explicit permission, the helper started on loopback for an actual private job-search workspace. The Codex in-app browser displayed the saved roles and connected status. A temporary note on a real role was saved through the UI and read directly from tracker.json by the agent. Reloading preserved it. A second UI save removed the temporary note; direct file readback confirmed restoration, backups and unchanged personal marks. Both saves completed without file-picker dialogs. The workspace data remains outside this package.
+
+This qualifies the approved helper-backed browser/save/readback flow in this macOS/Codex environment. Other hosts/platforms, native scheduling and application submission remain separately qualified.
