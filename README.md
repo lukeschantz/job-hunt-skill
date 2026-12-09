@@ -10,7 +10,7 @@ Give this package to your agent and ask:
 
 The agent walks you through your current resume, the work you want, compensation and practical constraints. It creates a private Job Hunt folder, researches suitable places to search and opens your tracker.
 
-Open `index.html` in that private folder. Choose **Open Job Hunt folder** and select the folder the agent created. The tracker and agent use the same saved JSON files. Save your changes before asking the agent to update the search, then choose **Refresh saved files** when it finishes.
+Open `index.html` in that private folder to see your saved roles immediately. The first time you save, select the Job Hunt folder when the browser asks. The tracker and agent use the same saved JSON files. Save your changes before asking the agent to update the search, then choose **Refresh saved files** when it finishes.
 
 Browser folder access provides direct saving and document opening. Where only file opening is available, Save changes downloads `tracker-changes.json`. Give that handoff to your agent to reconcile with the current tracker. Its before/after values let the agent preserve newer edits. The connection message keeps pending changes visible until reconciled or explicitly discarded.
 

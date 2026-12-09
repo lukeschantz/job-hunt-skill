@@ -111,6 +111,12 @@
     return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes))).map(b=>b.toString(16).padStart(2,"0")).join("");
   }
   const postingHash = role => hash(stable(Object.fromEntries(terms.map(k=>[k,role[k] ?? null]))));
+  function snapshotHTML(html,state){
+    const data=JSON.stringify(validate(state)).replace(/[<>&]/g,c=>({"<":"\\u003c",">":"\\u003e","&":"\\u0026"}[c]));
+    const marker=/(<script\b[^>]*\bid=["']job-hunt-data["'][^>]*>)[\s\S]*?(<\/script\s*>)/i;
+    if(!marker.test(html))fail("The tracker HTML has no saved-data marker.");
+    return html.replace(marker,(_,opening,closing)=>opening+data+closing);
+  }
   async function fileAt(directory,path) {
     if (!directory || !safePath(path)) fail("Reconnect the Job Hunt folder to inspect its documents.");
     const parts=path.split("/"); let folder=directory;
@@ -160,16 +166,22 @@
     view.viewFingerprint=await hash(stable(view)); return view;
   }
   class Session {
-    constructor(){this.state=null;this.baseline=null;this.handle=null;this.directory=null;this.view=null;this.pendingCopy=null;}
+    constructor(){this.state=null;this.baseline=null;this.handle=null;this.directory=null;this.view=null;this.pendingCopy=null;this.sourceMode="empty";}
     async openFile(fileOrHandle,directory=null,expectedWorkspaceId=null){
       const handle=typeof fileOrHandle.getFile === "function" ? fileOrHandle : null;
       const file=handle ? await handle.getFile() : fileOrHandle, text=await file.text(), parsed=validate(JSON.parse(text));
       if(expectedWorkspaceId && parsed.workspaceId!==expectedWorkspaceId)fail("The saved file belongs to another workspace. Reconnect intentionally to switch.");
       if(this.pendingCopy && stable(parsed)!==stable(this.pendingCopy.state))fail("Your pending copy has not been reconciled. Keep it for your agent, or explicitly discard it first.");
       const view=await project(parsed,directory);
-      this.state=parsed;this.baseline=text;this.handle=directory?handle:null;this.directory=directory;this.view=view;
+      this.state=parsed;this.baseline=text;this.handle=directory?handle:null;this.directory=directory;this.view=view;this.sourceMode=directory?"folder":"file";
       if(directory)this.pendingCopy=null;
       return parsed;
+    }
+    async openSnapshot(text){await this.openFile(new File([text],"tracker.json"));this.sourceMode="snapshot";return this.view;}
+    async connectDirectory(directory){
+      const before=this.state;
+      await this.openFile(await directory.getFileHandle("tracker.json"),directory,before?.workspaceId);
+      return {changed:!!before && stable(before)!==stable(this.state)};
     }
     async openDirectory(directory){return this.openFile(await directory.getFileHandle("tracker.json"),directory);}
     async refresh(){
@@ -198,12 +210,20 @@
       await check();
       const writer=await this.handle.createWritable();
       try {await writer.write(text);await writer.close();} catch(e){try{await writer.abort();}catch{}throw e;}
-      this.state=clone(next);this.baseline=text;return {status:"saved",text,state:this.state};
+      this.state=clone(next);this.baseline=text;
+      let snapshotUpdated=false;
+      try{
+        const htmlHandle=await this.directory.getFileHandle("index.html");
+        const html=snapshotHTML(await (await htmlHandle.getFile()).text(),next);
+        const output=await htmlHandle.createWritable();
+        try{await output.write(html);await output.close();snapshotUpdated=true;}catch(error){try{await output.abort();}catch{}throw error;}
+      }catch{}
+      return {status:"saved",text,state:this.state,snapshotUpdated};
     }
   }
   function postingLink(role){
     const verified=role.availability==="verified_listing" && role.evidence?.authority==="employer" && role.evidence.httpStatus===200;
     return {label:verified?"Employer posting":"Posting source (unverified)",url:verified?(role.verifiedEmployerUrl||role.evidence.sourceUrl||role.url):role.url};
   }
-  globalThis.JobHuntFiles={validate,safePath,patch,reorder,stable,hash,postingHash,fileAt,reviewCurrent,project,submittedVersion,postingLink,Session};
+  globalThis.JobHuntFiles={validate,safePath,patch,reorder,stable,hash,postingHash,snapshotHTML,fileAt,reviewCurrent,project,submittedVersion,postingLink,Session};
 })();

@@ -6,7 +6,7 @@ Private development build, December 9, 2026.
 
 The browser-executable checks in `tests/browser/index.html` cover JSON validation, preserved unknown/personal fields, stale revisions, safe document paths, explicit outcome reports, submitted-version boundaries, reordering, shared-file saves, external edits, failed writes, file-copy status, invalid JSON and current-review fingerprints.
 
-The initial protocol run failed because file storage was not implemented. After implementation, 40/40 checks pass under the available JavaScript test engine. File-handle test doubles exercise the IO boundary; this is not evidence of real browser permission or operating-system persistence behavior. Actual end-to-end checks remain separate below.
+The initial protocol run failed because file storage was not implemented. After implementation, 46/46 checks pass under the available JavaScript test engine. File-handle test doubles exercise the IO boundary; this is not evidence of real browser permission or operating-system persistence behavior. Actual end-to-end checks remain separate below.
 
 ## Browser and host qualification
 
@@ -35,3 +35,5 @@ The reusable package must contain only its listed assets. Candidate profiles, or
 A fresh consumer used the skill/references/templates alone to create a fictional search and refresh a deadline while preserving interest, note, rank and an unknown extension. It prepared a complete role handoff and kept absent review/native actions pending. No implementation reads or browser save were needed for that file-workflow exercise.
 
 Independent review exposed save-mode, pending-handoff, connection-validation, review-flag/hash/label and submission-evidence issues. Regression checks failed before fixes and pass afterward. Exact asset/link checks cover the listed review package. This supplements the protocol checks without qualifying the untested real browser permission flow.
+
+The opening snapshot is populated from the actual saved workspace records. Startup and first-save checks cover snapshot loading, folder identity, newer on-disk data, safe embedded JSON and updating the HTML snapshot after saving. Actual browser display/permission confirmation remains a user walkthrough.
