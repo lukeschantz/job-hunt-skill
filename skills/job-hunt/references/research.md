@@ -12,3 +12,9 @@ The agent uses this session's authorized web/browser tools. Helpers do not searc
 8. `research-finish --token TOKEN --input REPORT` with status completed/partial/interrupted and coverage. Never infer applied/rejected from listing status. Quiet/no-change notification behavior follows the user's preference.
 
 Scheduling reads the same current files. Read the host reference, obtain user opt-in for the concrete prompt/cadence/timezone/effort, and record a real supported schedule receipt. A generated prompt is not an active automation. No scheduled application, account creation, final submission or outreach is authorized.
+
+## Schedule receipts and coverage
+
+`schedule-prompt --host codex|claude-code` returns a research-only prompt and the current requested schedule without creating anything. Use `schedule-record --input RECEIPT` only for actual status: prompt_only, guided_pending, verified_native or failed. A verified native receipt includes host, nativeId, evidence and confirmedOptIn true, after actual user opt-in and successful native tool/UI creation. `schedule-check` compares that receipt with current schedule preferences; a changed cadence/timezone/effort invalidates it. Native prompts use `research-start --scheduled`, which refuses a missing/stale receipt. Keep any old native task's state honest if an update fails; recording a failure does not cancel that native task.
+
+A finished report includes `status`, `coverage` (sourceId/outcome entries), and optional summary/changes/warnings. A completed search requires actual coverage; report partial/interrupted when tools, sources or time prevent it. Run summaries retain the latest 100 entries; JSON state backups retain the latest 20. Posting snapshots and submitted documents are not pruned. No live automation is created merely by testing this package.
