@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Job Hunt Tracker</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to tracker</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <h1>Job Hunt Tracker</h1>
+      <nav class="view-nav" aria-label="Tracker views">
+        <button type="button" data-view="roles" aria-current="page" aria-controls="roles-view">Roles</button>
+        <button type="button" data-view="analytics" aria-controls="analytics-view">Analytics</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="workspace">
+    <div id="notice" class="notice" hidden>
+      <p id="notice-message" role="status"></p>
+      <button id="reload" type="button" class="small-button" hidden>Refresh data</button>
+      <button id="dismiss-notice" type="button" class="small-button" aria-label="Dismiss message" hidden>Dismiss</button>
+    </div>
+    <section id="roles-view" aria-label="Roles">
+      <div class="queue-heading">
+        <div>
+          <h2>Role queue</h2>
+          <p id="queue-count" class="muted" aria-live="polite">Loading roles…</p>
+        </div>
+        <label class="check-control"><input id="show-pass" type="checkbox"> <span id="show-pass-label">Show passed roles</span></label>
+      </div>
+      <form id="filters" class="filter-panel" aria-label="Filter roles">
+        <div class="toolbar">
+          <label class="search-field">
+            <span class="sr-only">Search roles</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.8"></circle><path d="m15 15 4 4"></path></svg>
+            <input id="query" type="search" name="query" placeholder="Search titles, companies, or keywords" autocomplete="off">
+          </label>
+          <button id="toggle-filters" class="standard-button" type="button" aria-controls="advanced-filters" aria-expanded="false"><span>Filters</span><span id="filter-count" class="filter-count" hidden></span></button>
+          <label class="sort-field">
+            <span>Sort</span>
+            <select id="sort">
+              <option value="priority">Priority</option>
+              <option value="found">Recently found</option>
+              <option value="deadline">Deadline</option>
+              <option value="pay">Highest posted pay</option>
+              <option value="company">Company A to Z</option>
+              <option value="interest">Interest</option>
+              <option value="stage">Application stage</option>
+            </select>
+          </label>
+        </div>
+        <div id="advanced-filters" class="advanced-filters" hidden>
+          <div class="filter-grid">
+            <label>Interest<select name="interest"><option value="">Any interest</option></select></label>
+            <label>Lane<select name="lane"><option value="">Any lane</option></select></label>
+            <label>Role type<select name="roleType"><option value="">Any role type</option></select></label>
+            <label>Application stage<select name="stage"><option value="">Any stage</option></select></label>
+            <label>Work arrangement<select name="arrangement"><option value="">Any arrangement</option></select></label>
+            <label>Location<input name="location" type="search" placeholder="e.g. NYC, Connecticut"></label>
+            <label>Office days per week<select name="officeDays">
+              <option value="">Any office schedule</option>
+              <option value="0">0 days</option>
+              <option value="1">Up to 1 day</option>
+              <option value="2">Up to 2 days</option>
+              <option value="3">Up to 3 days</option>
+              <option value="4">Up to 4 days</option>
+              <option value="5">5 or more days</option>
+              <option value="unknown">Unspecified</option>
+            </select></label>
+            <fieldset class="range-field">
+              <legend>Annual base pay</legend>
+              <label>Currency<select name="payCurrency"><option value="">Select currency for pay comparisons</option></select></label>
+              <div class="range-inputs">
+                <input name="payMin" type="number" min="0" step="any" placeholder="Minimum" aria-label="Minimum annual pay">
+                <input name="payMax" type="number" min="0" step="any" placeholder="Maximum" aria-label="Maximum annual pay">
+              </div>
+            </fieldset>
+            <fieldset class="range-field">
+              <legend>Date found</legend>
+              <div class="range-inputs">
+                <label>From<input name="foundFrom" type="date"></label>
+                <label>Through<input name="foundTo" type="date"></label>
+              </div>
+            </fieldset>
+            <fieldset class="range-field">
+              <legend>Application deadline</legend>
+              <div class="range-inputs">
+                <label>From<input name="deadlineFrom" type="date"></label>
+                <label>Through<input name="deadlineTo" type="date"></label>
+              </div>
+            </fieldset>
+          </div>
+          <div class="filter-actions">
+            <p class="muted">Pay matches overlapping annual ranges. Office-day limits use the most days listed.</p>
+            <button id="clear-filters" type="button" class="small-button">Clear filters</button>
+          </div>
+        </div>
+      </form>
+      <div class="split" id="role-split">
+        <section class="queue" aria-label="Matching roles">
+          <div class="table-wrap">
+            <table>
+              <colgroup><col class="role-column"><col class="interest-column"><col class="stage-column"><col class="pay-column"><col class="date-column"></colgroup>
+              <thead>
+                <tr><th scope="col">Role</th><th scope="col">Interest</th><th scope="col">Stage</th><th scope="col">Posted pay</th><th scope="col">Deadline</th></tr>
+              </thead>
+              <tbody id="role-rows"></tbody>
+            </table>
+          </div>
+          <div id="queue-empty" class="empty" hidden></div>
+        </section>
+        <aside id="details" class="details" aria-label="Role details"></aside>
+      </div>
+    </section>
+    <section id="analytics-view" aria-labelledby="analytics-title" hidden>
+      <div class="queue-heading">
+        <div>
+          <h2 id="analytics-title">Job hunt analytics</h2>
+          <p id="analytics-count" class="muted"></p>
+        </div>
+      </div>
+      <div id="analytics-content" class="analytics"></div>
+    </section>
+  </main>
+</body>
+</html>
