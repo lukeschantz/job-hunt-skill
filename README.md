@@ -36,6 +36,8 @@ A private workspace holds reviewed profile/preferences, selected sources, `track
 5. **Review and fill:** approval binds to exact file hashes, posting, profile and answers. Edited files lose current approval. Browser tools can fill approved fields; new questions return to the user. Final Submit is separate and specific.
 6. **Record outcomes:** applied means an explicit candidate report or observed confirmation. Preserve exact submitted copies where known; external submissions can honestly have unknown versions.
 
+Record new submissions through the agent with exact submitted versions or an explicit unknown-version report, then refresh the tracker. The tracker editor updates other personal tracking/outcomes.
+
 The tracker can open an actual recorded conversation link or copy a preparation prompt. Native project/chat creation, browser controls, document exporters and recurring tasks vary by host; the skill checks them and gives guided fallbacks. Saving a schedule prompt does not create an automation. No real schedule, outreach, account or application is created by installing this package.
 
 ## Commands
@@ -63,7 +65,7 @@ All commands require `--workspace`. Use `--help` on each command for flags. Inpu
 
 Detailed input shapes are in the skill's routed references. Research is agent-mediated, not a hidden model call behind these commands. Scheduled prompts read current private files, check an actual schedule receipt and preserve personal tracking. Local schedules need the selected host/machine available.
 
-## Development and verification
+## Repository development and verification
 
 ```sh
 python3 -B -m unittest discover -s tests -v
@@ -72,7 +74,7 @@ python3 scripts/demo.py --workspace "<new-temporary-fictional-workspace>"
 python3 scripts/build_package.py --output "<new-review-archive.zip>"
 ```
 
-Node is a development syntax check only, not a runtime dependency. The repository example is fictional and not automatically loaded. The package builder includes only the skill folder and this README, rejects runtime/private files and common path/credential/session leaks, and records hashes in `MANIFEST.json`. It never copies a candidate workspace. Review the explicit manifest before distribution.
+Node is a development syntax check only, not a runtime dependency. The repository example is fictional and not automatically loaded. The package builder includes only exact listed skill assets, this README and the qualification note, rejects runtime/private files and common path/credential/session leaks, and records hashes in `MANIFEST.json`. It never copies a candidate workspace. Review the explicit manifest before distribution.
 
 Backups retain the latest 20 state revisions; run summaries retain the latest 100. Posting snapshots and submitted documents are not pruned. Invalid JSON/schema is preserved and reported rather than reset. Browser edits use revision checks and standard-library cross-process locks with atomic file replacement.
 

@@ -26,7 +26,7 @@ The tracker opens actual recorded links or copies a handoff. It does not invoke 
 
 Career confirmations supersede stale drafts; missing public artifacts do not erase confirmed contribution. Do not invent metrics, education completion, authorization, proficiency, preferences or hiring probabilities. Current reviews bind exact posting/profile fingerprints, answer values and document bytes. Changed bytes invalidate review. Draft/approved/applied are different states. Observed confirmation and candidate reports are both valid submission evidence, with exact or honestly unknown submitted versions.
 
-A release archive is an explicit allowlist: the skill folder and installation README, plus a hash manifest. Runtime/private files, real profiles, credentials, machine-specific paths and real conversation IDs are rejected. All demonstrations use fictional examples. No real accounts, recurring tasks, outreach or applications are created by package tests.
+A release archive is an explicit allowlist: exact reusable skill assets, installation README and qualification note, plus a hash manifest. Runtime/private files, real profiles, credentials, machine-specific paths and real conversation IDs are rejected. All demonstrations use fictional examples. No real accounts, recurring tasks, outreach or applications are created by package tests.
 
 ## Qualification
 
