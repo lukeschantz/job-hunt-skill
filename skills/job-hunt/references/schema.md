@@ -26,6 +26,20 @@ Personal fields: `rank`, `interest` (unmarked/maybe/interested/high/pass), `note
 
 Research-owned fields: `company`, `title`, `employerKey`, `requisitionId`, `url`, `verifiedEmployerUrl`, `discoveryUrls`, `lane`, `roleType`, `niche`, `priority`, `workType`, `location`, `officeDays`, `postedDate`, `foundDate`, `deadline`, `deadlineText`, `postedPay`, `payMin`, `payMax`, `payCurrency`, `payPeriod`, `payBasis`, `availability`, `checkedAt`, `evidence`, `postingCheck`, `snapshotHash`, `postingFingerprint`, `researchHistory`, `fit`, `nextAction`, and posting references in `materials`. Keep first-seen foundDate stable. SnapshotHash is the SHA-256 of exact preserved posting text.
 
+`materials` is an array of file-reference objects, each with a safe relative `path` and an optional text `label`; `kind` can describe its purpose. Use `[]` when there are no saved materials. For example, these fields belong on a role with ID `example-role`:
+
+```json
+{
+  "materials": [
+    {
+      "kind": "posting",
+      "path": "jobs/example-role/postings/original.txt",
+      "label": "Original posting"
+    }
+  ]
+}
+```
+
 Evidence: `{sourceUrl, authority, httpStatus, note}`; authority is employer/mirror/discovery. Availability: verified_listing/unlisted/unverified/explicitly_closed. Closure adds explicitClosure true backed by actual employer evidence. Observations are appended to researchHistory with date/evidence/fields; older contradictory observations remain history.
 
 Application: `{status, submittedAt, firstInterviewAt, responseAt, source, resumeVersionId, interviewOutcome}`. Status: unconfirmed/not_applied/preparing/applied/interview/offer/rejected/withdrawn. Dates are valid YYYY-MM-DD or null. interviewOutcome: unknown/reached/not_reached. A resumeVersionId identifies an actual submitted version or null; never select an editable working file as what was sent.
@@ -52,7 +66,37 @@ profileHash is SHA-256 of the exact current candidate/profile.json bytes. A text
 
 Canonical JSON uses JSON.stringify string/number/boolean encoding, Unicode text, no formatting whitespace and sorted object keys. The browser's `JobHuntFiles.postingHash` implements this definition. Recompute from effective role terms, even if posting text is unchanged. A review is current only if the actual profile hash, posting hash, exact answers and current document bytes/IDs all match. Without the tools or file access to establish those facts, leave review pending.
 
-Submission: `{id, evidence, documents, answers, postingFingerprint, recordedAt}`. Evidence: `{kind, note, submittedAt, reviewedVersionsConfirmed}` with kind candidate_report/observed_confirmation. Known exact copies go to unique `submitted/<submission-id>/<kind>/<filename>` paths and carry exact hashes. Otherwise documents is empty, answers null and versions are explicitly unknown. Later reconciliation appends evidence linked to the original report; preserve that report. Never overwrite submitted files or infer submission from review.
+Submission: `{id, evidence, documents, answers, postingFingerprint, recordedAt}`. Evidence: `{kind, note, submittedAt, reviewedVersionsConfirmed}` with kind candidate_report/observed_confirmation. The role's `submissions` is an array of these records. Each record's `documents` is an object keyed by document kind (such as `resume` or `cover_letter`), with registered `{id, path, hash}` values. Known exact copies go to unique `submitted/<submission-id>/<kind>/<filename>` paths and carry exact hashes. When copies are unknown, use `documents: {}`, `answers: null` and `reviewedVersionsConfirmed: false`. Keep unknown submission dates and version IDs null.
+
+This fictional candidate report records an application without a known submission date or document versions. `recordedAt` is when the report was recorded, not an inferred submission date; use the actual recording time in a real record.
+
+```json
+{
+  "application": {
+    "status": "applied",
+    "submittedAt": null,
+    "source": "candidate_report",
+    "resumeVersionId": null
+  },
+  "submissions": [
+    {
+      "id": "candidate-report-1",
+      "evidence": {
+        "kind": "candidate_report",
+        "note": "Candidate reports submitting; date and exact copies are unknown.",
+        "submittedAt": null,
+        "reviewedVersionsConfirmed": false
+      },
+      "documents": {},
+      "answers": null,
+      "postingFingerprint": null,
+      "recordedAt": "2026-01-01T12:00:00Z"
+    }
+  ]
+}
+```
+
+Later reconciliation appends evidence linked to the original report; preserve that report. Never overwrite submitted files or infer submission from review.
 
 ## Runs, handoffs and schedules
 

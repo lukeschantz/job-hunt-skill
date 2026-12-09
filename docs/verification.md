@@ -1,6 +1,6 @@
 # Verification
 
-Private development build, December 9, 2026.
+Private sharing build, December 9, 2026. The helper-backed flow is qualified below for the tested macOS/Codex environment; historical file-access checks and other platform limits remain explicit.
 
 ## Shared-file checks
 
@@ -49,3 +49,13 @@ All 13 local-helper handler/client checks pass against actual temporary files wi
 On December 9, 2026, after explicit permission, the helper started on loopback for an actual private job-search workspace. The Codex in-app browser displayed the saved roles and connected status. A temporary note on a real role was saved through the UI and read directly from tracker.json by the agent. Reloading preserved it. A second UI save removed the temporary note; direct file readback confirmed restoration, backups and unchanged personal marks. Both saves completed without file-picker dialogs. The workspace data remains outside this package.
 
 This qualifies the approved helper-backed browser/save/readback flow in this macOS/Codex environment. Other hosts/platforms, native scheduling and application submission remain separately qualified.
+
+## Synthetic customer audit and schema clarification
+
+Three parallel consumer simulations used fresh isolated installations and ten fictional roles each: UK program operations, Colorado skilled trades and Canadian product design. Parent browser checks verified note/interest saves, reload and priority changes in all three trackers. A two-tab conflict check rejected the stale write and retained the unsaved draft through refresh. PDF exports were rendered and inspected; tracker attachment opening was blocked by the automated browser's security policy and remains unqualified.
+
+API/file benchmarks covered 10, 100 and 1,000 records per persona. All 90 expected conflicting-write pairs were handled, persistence was verified for all nine datasets, and no unexpected benchmark failures occurred. These measurements do not qualify large-list browser rendering, real job-site throughput or human usability. Native Claude execution was unavailable; its isolated skill-folder layout was checked only. No real applications or recurring tasks were created.
+
+Two reference ambiguities exposed by the simulations are clarified in [the shared schema](../skills/job-hunt/references/schema.md): `materials` is an array of file-reference objects, while submission `documents` is an object keyed by document kind and is `{}` when copies are unknown. Complete JSON examples preserve unknown dates, answers and versions. Both examples were parsed and accepted together by the actual helper against temporary files.
+
+For this documentation update, all 13 helper checks and 46 protocol checks pass, and skill validation and package-link checks pass. Archive rebuilding checks the explicit package list, hashes every included file, scans for private data and keeps candidate templates empty. The package contains no customer-audit workspaces or personal records. Actual recipient-browser attachment opening and native Claude execution remain separate checks.

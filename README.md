@@ -26,4 +26,6 @@ Your private folder holds candidate records, search preferences, jobs, documents
 
 ## Review and sharing
 
-See the [design](docs/design.md), [plan](docs/plan.md), [verification record](docs/verification.md) and [package list](package-files.txt). Private development package; license selection and publication remain separate decisions.
+Share `job-hunt-skill.zip`. The recipient gives the archive to Codex or Claude Code with the setup request above; their agent handles installation and onboarding. Candidate records and test workspaces are excluded from the archive.
+
+See the [design](docs/design.md), [plan](docs/plan.md), [verification record](docs/verification.md) and [package list](package-files.txt). Prepared for private sharing; license selection and public publication remain separate decisions.
