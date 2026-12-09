@@ -32,3 +32,4 @@ package-files.txt
 skills/job-hunt/assets/tracker/host.js
 skills/job-hunt/scripts/tracker-server.cjs
 tests/helper/handler.test.cjs
+tests/ui/presentation.test.cjs

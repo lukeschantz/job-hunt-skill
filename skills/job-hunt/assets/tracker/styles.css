@@ -91,8 +91,8 @@ table { width: 100%; table-layout: fixed; border-collapse: separate; border-spac
 .role-column { width: auto; }
 .interest-column { width: 112px; }
 .stage-column { width: 105px; }
-.pay-column { width: 143px; }
-.date-column { width: 77px; }
+.pay-column { width: 180px; }
+.date-column { width: 122px; }
 th, td { padding: 10px 8px; text-align: left; }
 th:first-child, td:first-child { padding-left: 14px; }
 th:last-child, td:last-child { padding-right: 12px; }
@@ -128,7 +128,7 @@ tbody tr.drop-after td { box-shadow: inset 0 -2px var(--accent); }
 .row-interest[data-tone="pass"] { color: #e3bdc8; background: #44323e; }
 .row-interest[data-tone="unmarked"] { color: var(--muted); }
 .numeral { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pay-values { white-space: normal; }
+.pay-values, .deadline-values { white-space: normal; }
 .deadline-soon { color: var(--amber); }
 .empty { color: var(--muted); padding: 22px 16px; }
 .scroll-anchor { scroll-margin-top: 12px; }
@@ -189,13 +189,13 @@ tbody tr.drop-after td { box-shadow: inset 0 -2px var(--accent); }
 
 @media (max-width: 1150px) {
   .filter-grid { grid-template-columns: repeat(4, minmax(145px, 1fr)); }
-  .pay-column { width: 92px; }
+  .pay-column { width: 128px; }
   .interest-column { width: 108px; }
   .stage-column { width: 90px; }
-  .date-column { width: 69px; }
+  .date-column { width: 105px; }
   th, td { padding-inline: 6px; }
 }
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .split { grid-template-columns: minmax(0, 1fr); }
   .table-wrap { max-height: min(58dvh, 580px); }
   .details { max-height: none; }
@@ -221,8 +221,8 @@ tbody tr.drop-after td { box-shadow: inset 0 -2px var(--accent); }
   th, td { padding-inline: 3px; }
   .interest-column { width: 96px; }
   .stage-column { width: 71px; }
-  .pay-column { width: 69px; }
-  .date-column { width: 51px; }
+  .pay-column { width: 116px; }
+  .date-column { width: 84px; }
   .role-cell { gap: 4px; }
   .drag-handle { flex-basis: 7px; }
   .tag { font-size: 10px; padding-inline: 3px; }

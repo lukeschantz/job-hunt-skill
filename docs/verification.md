@@ -63,3 +63,9 @@ For this documentation update, all 13 helper checks and 46 protocol checks pass,
 ## Inline interest editing
 
 Each role row now has an interest dropdown that saves only that field through the existing save protocol. A helper-backed browser check in a separate fictional workspace verified same-role and other-role saves, immediate JSON readback, reload persistence and preservation of an unsaved note without silently saving it. A two-tab stale-edit check retained both the interest draft and unsaved note through conflict/refresh; explicit reconciliation saved them. Selecting Pass hid the role, and Show passed restored its row with the saved value. The dropdown appearance was also visually checked. No real candidate tracking fields were changed for these checks.
+
+## Posted pay and deadlines
+
+The role list displays the saved posted-pay wording even when normalized compensation fields are incomplete. Annual filtering and numeric comparisons still require explicit compatible units. Deadline cells show saved wording, including time details, or the full recorded date with its year; missing details read Unknown. Pay and deadline cells wrap, and narrow panels stack the list and details to keep the values readable.
+
+Seven renderer regression checks in `tests/ui/presentation.test.cjs` cover incomplete compensation metadata, hourly/OTE/uncertain source wording, numeric annual fallback, deadline wording/date/year, explicit unknowns and the annual-filter boundary. The missing-display cases failed before the fix and pass afterward. A live browser check verified populated pay cells and all recorded deadline values without changing candidate records.

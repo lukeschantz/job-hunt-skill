@@ -251,8 +251,10 @@ function annualBounds(role) {
 }
 
 function tablePay(role) {
+  const posted = typeof role.postedPay === "string" ? role.postedPay.trim() : "";
+  if (posted) return [posted];
   const bounds = annualBounds(role);
-  if (!bounds) return [role.payBasis && /\bhour(?:ly)?\b|\/hr\b/i.test(role.payBasis) ? "Hourly" : "—"];
+  if (!bounds) return ["Unknown"];
   const [min, max] = bounds;
   const thousands = min >= 1000 && min % 1000 === 0 && max % 1000 === 0;
   const dollars = value => role.payCurrency + " " + (thousands ? number.format(value / 1000) + "k" : number.format(value));
@@ -411,7 +413,8 @@ function renderRow(role) {
   const pay = element("td", price[0], "numeral pay-values");
   if (price.length > 1) pay.append(element("wbr"), price[1]);
   if (role.postedPay) pay.title = role.postedPay;
-  const deadline = element("td", showDate(role.deadline, true), "numeral");
+  const deadlineLabel = role.deadlineText?.trim() || (day(role.deadline) ? showDate(role.deadline) : "Unknown");
+  const deadline = element("td", deadlineLabel, "numeral deadline-values");
   if (role.deadlineText) deadline.title = role.deadlineText;
   const today = localToday();
   const week = new Date(today);
@@ -454,7 +457,7 @@ function selectRole(id, focusDetails = false) {
   }
   renderDetails();
   details.scrollTop = 0;
-  if (focusDetails && matchMedia("(max-width: 900px)").matches) {
+  if (focusDetails && matchMedia("(max-width: 1100px)").matches) {
     const title = details.querySelector("h3");
     title?.focus({ preventScroll: true });
     details.scrollIntoView({ block: "start" });
