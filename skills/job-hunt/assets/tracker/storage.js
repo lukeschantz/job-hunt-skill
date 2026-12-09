@@ -73,7 +73,7 @@
       if ("source" in input && typeof input.source !== "string") fail("Application source must be text.");
       const before = clone(role.application || {}), app = {...before,...input};
       for (const key of ["submittedAt","firstInterviewAt","responseAt"]) if (key in input) app[key] = isoDate(input[key]);
-      if (app.resumeVersionId) {
+      if (app.resumeVersionId && (Object.hasOwn(input,"resumeVersionId") || app.resumeVersionId!==before.resumeVersionId)) {
         const version = (role.resumeVersions || []).find(v => v.id === app.resumeVersionId);
         if (!submittedVersion(role,version)) fail("Choose a recorded submitted copy. Ask your agent to reconcile unknown submitted versions.");
       }
