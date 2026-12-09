@@ -24,3 +24,8 @@ skills/job-hunt/references/onboarding.md
 skills/job-hunt/references/research.md
 skills/job-hunt/references/schema.md
 skills/job-hunt/references/sources.md
+docs/design.md
+docs/plan.md
+tests/browser/index.html
+tests/browser/tests.js
+package-files.txt

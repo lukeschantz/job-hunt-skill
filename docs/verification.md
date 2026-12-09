@@ -6,12 +6,12 @@ Private development build, December 9, 2026.
 
 The browser-executable checks in `tests/browser/index.html` cover JSON validation, preserved unknown/personal fields, stale revisions, safe document paths, explicit outcome reports, submitted-version boundaries, reordering, shared-file saves, external edits, failed writes, file-copy status, invalid JSON and current-review fingerprints.
 
-The initial protocol run failed because file storage was not implemented. After implementation, 23/23 checks pass under the available JavaScript test engine. File-handle test doubles exercise the IO boundary; this is not evidence of real browser permission or operating-system persistence behavior. Actual end-to-end checks remain separate below.
+The initial protocol run failed because file storage was not implemented. After implementation, 40/40 checks pass under the available JavaScript test engine. File-handle test doubles exercise the IO boundary; this is not evidence of real browser permission or operating-system persistence behavior. Actual end-to-end checks remain separate below.
 
 ## Browser and host qualification
 
-- The automated browser in this development session blocks local file URLs. Direct local opening, browser folder permission, real save/reopen, document opening and file-copy replacement require a manual recipient-browser walkthrough. They are not claimed as verified here.
-- The tracker uses relative HTML/CSS/JavaScript assets and browser file access. Folder connection is the preferred experience. A fallback download is explicitly pending replacement of tracker.json; it never claims the original was saved.
+- The automated browser in this development session blocks local file URLs. Direct local opening, browser folder permission, real save/reopen, document opening and handoff-download interaction require a manual recipient-browser walkthrough. They are not claimed as verified here.
+- The tracker uses relative HTML/CSS/JavaScript assets and browser file access. Folder connection is the preferred experience. A fallback download is a structured change handoff pending agent reconciliation; it never claims the original was saved. Reopening the unchanged original retains the pending handoff.
 - Actual Codex/Claude Code chat/project creation, exports, autofill and scheduling depend on the recipient's permitted host tools. No real job application, outreach, account or recurring task was created for package testing.
 - Browser/OS combinations and embedded HTML panels require their own actual walkthrough. A successful protocol test is not a compatibility guarantee.
 
@@ -25,7 +25,13 @@ Use a separate fictional folder and the installed skill alone:
 4. Cause an external JSON edit while a browser draft is pending. Confirm stale save is refused and the draft survives refresh.
 5. Prepare exact resume/cover-letter exports, review and open both detail links. Edit a file/profile/deadline and confirm it needs review again.
 6. Mark Applied only as an explicit fictional report. Confirm versions remain unknown until the agent records exact immutable copies.
-7. Exercise file-copy mode: the original stays unchanged until the downloaded copy replaces it; reconnect and verify both tracker and agent see the update.
+7. Exercise file-copy mode: a change handoff downloads and the original stays unchanged. Reopening the unchanged original retains the pending handoff. Have the agent reconcile exact before/after fields with newer saved state, then reopen and verify the merged result.
 8. Verify unavailable native actions remain guided/pending, and keep Submit untouched in a controlled application fixture.
 
 The reusable package must contain only its listed assets. Candidate profiles, originals, private tracker files, queries and actual chat links belong in separate private folders. Examples are fictional. Review the exact package list and file contents before sharing; choose a distribution license separately.
+
+## Independent acceptance and review
+
+A fresh consumer used the skill/references/templates alone to create a fictional search and refresh a deadline while preserving interest, note, rank and an unknown extension. It prepared a complete role handoff and kept absent review/native actions pending. No implementation reads or browser save were needed for that file-workflow exercise.
+
+Independent review exposed save-mode, pending-handoff, connection-validation, review-flag/hash/label and submission-evidence issues. Regression checks failed before fixes and pass afterward. Exact asset/link checks cover the listed review package. This supplements the protocol checks without qualifying the untested real browser permission flow.

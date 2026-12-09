@@ -4,15 +4,15 @@ A skill for people who already use **Codex or Claude Code**. Talk to your agent 
 
 ## Get started
 
-Add `skills/job-hunt` to your agent's skills folder, then say:
+Give this package to your agent and ask:
 
-> Use Job Hunt to set up my job search.
+> Install Job Hunt and walk me through setting up my job search.
 
 The agent walks you through your current resume, the work you want, compensation and practical constraints. It creates a private Job Hunt folder, researches suitable places to search and opens your tracker.
 
 Open `index.html` in that private folder. Choose **Open Job Hunt folder** and select the folder the agent created. The tracker and agent use the same saved JSON files. Save your changes before asking the agent to update the search, then choose **Refresh saved files** when it finishes.
 
-Browser folder access provides direct saving and document opening. Where only file opening is available, the tracker offers an updated JSON download. Replace the original `tracker.json` with that copy before asking the agent to continue. The connection message makes the current save mode clear.
+Browser folder access provides direct saving and document opening. Where only file opening is available, Save changes downloads `tracker-changes.json`. Give that handoff to your agent to reconcile with the current tracker. Its before/after values let the agent preserve newer edits. The connection message keeps pending changes visible until reconciled or explicitly discarded.
 
 ## Use it your way
 

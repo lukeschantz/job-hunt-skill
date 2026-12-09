@@ -22,6 +22,23 @@
       catch { fail("Each posting needs a public HTTP(S) URL."); }
       if (role.notes != null && typeof role.notes !== "string") fail("Role notes must be text.");
     }
+    const object=value=>value && typeof value==="object" && !Array.isArray(value);
+    for(const key of ["workspaceName","workspacePath"])if(state[key]!=null && typeof state[key]!=="string")fail("Workspace names and paths must be text.");
+    for(const key of ["sourceHealth","capabilities"])if(state[key]!=null && !object(state[key]))fail("Invalid workspace "+key+" record.");
+    if(state.runs!=null && !Array.isArray(state.runs))fail("Run history must be a list.");
+    for(const family of state.resumeFamilies)if(!object(family)||typeof family.id!=="string"||typeof family.label!=="string")fail("Invalid resume family.");
+    for(const role of state.roles){
+      for(const key of ["lane","roleType","niche","priority","workType","location","postedPay","payCurrency","payPeriod","payBasis","postedDate","foundDate","deadline","deadlineText","fit","nextAction","chatUrl"])if(role[key]!=null && typeof role[key]!=="string")fail("Role "+key+" must be text.");
+      for(const key of ["materials","documentVersions","resumeVersions","researchHistory","discoveryUrls","applicationHistory","submissions","events"])if(role[key]!=null && !Array.isArray(role[key]))fail("Role "+key+" must be a list.");
+      for(const key of ["application","answers","currentDocuments","review","hostLinks","evidence"])if(role[key]!=null && !object(role[key]))fail("Role "+key+" must be an object.");
+      for(const item of [...(role.materials||[]),...(role.documentVersions||[]),...(role.resumeVersions||[])])if(!object(item)||!safePath(item.path)||(item.label!=null && typeof item.label!=="string"))fail("Invalid document reference.");
+      if(role.review){
+        for(const key of ["documents","answers","checks"])if(role.review[key]!=null && !object(role.review[key]))fail("Invalid review "+key+" record.");
+        if(role.review.unanswered!=null && !Array.isArray(role.review.unanswered))fail("Review questions must be a list.");
+        for(const entry of Object.values(role.review.documents||{}))if(!object(entry)||typeof entry.id!=="string"||typeof entry.hash!=="string"||!safePath(entry.path))fail("Invalid reviewed document reference.");
+      }
+      for(const entry of role.submissions||[])if(!object(entry)||!object(entry.documents)||!object(entry.evidence))fail("Invalid submission record.");
+    }
     return state;
   }
   function current(state, revision) {
@@ -33,6 +50,13 @@
     if (value === null || value === "") return null;
     if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value)) || new Date(value+"T00:00:00Z").toISOString().slice(0,10) !== value) fail("Use a valid calendar date.");
     return value;
+  }
+  function submittedVersion(role,version) {
+    if(!version || version.status!=="submitted" || !/^[a-f0-9]{64}$/.test(version.hash || "") || !safePath(version.path))return false;
+    return (role.submissions||[]).some(record=>{
+      const doc=record.documents?.resume,evidence=record.evidence;
+      return /^[\w-]+$/.test(record.id || "") && evidence?.reviewedVersionsConfirmed===true && ["candidate_report","observed_confirmation"].includes(evidence.kind) && doc?.id===version.id && doc.hash===version.hash && doc.path===version.path && version.path.startsWith(`jobs/${role.id}/submitted/${record.id}/resume/`);
+    });
   }
   function patch(state, id, payload) {
     current(state, payload.revision);
@@ -51,14 +75,14 @@
       for (const key of ["submittedAt","firstInterviewAt","responseAt"]) if (key in input) app[key] = isoDate(input[key]);
       if (app.resumeVersionId) {
         const version = (role.resumeVersions || []).find(v => v.id === app.resumeVersionId);
-        if (!version || version.status !== "submitted" || !safePath(version.path) || !version.path.includes("/submitted/")) fail("Choose a recorded submitted copy. Ask your agent to reconcile unknown submitted versions.");
+        if (!submittedVersion(role,version)) fail("Choose a recorded submitted copy. Ask your agent to reconcile unknown submitted versions.");
       }
       if (app.status === "interview" || app.firstInterviewAt) {
         if (input.interviewOutcome === "not_reached") fail("An interview stage/date already records an interview.");
         app.interviewOutcome = "reached";
       }
       if (app.status === "applied" && before.status !== "applied") {
-        app.submittedAt ||= new Date().toISOString().slice(0,10);
+        app.submittedAt ??= null;
         app.source ||= "candidate_report"; app.resumeVersionId = null;
         (role.submissions ||= []).push({id:crypto.randomUUID(),recordedAt:new Date().toISOString(),evidence:{kind:"candidate_report",note:"Marked Applied by the candidate in the tracker; exact submitted versions pending reconciliation.",submittedAt:app.submittedAt,reviewedVersionsConfirmed:false},documents:{},answers:null});
       }
@@ -95,15 +119,15 @@
   }
   async function reviewCurrent(role,directory) {
     const review=role.review;
-    if (!directory || !review?.confirmed || !review.documents?.resume || review.unanswered?.length || !review.checks?.claims || !review.checks?.education) return false;
+    if (!directory || role.reviewNeeded===true || review?.confirmed!==true || !review.documents?.resume || review.unanswered?.length || review.checks?.claims!==true || review.checks?.education!==true) return false;
     try {
       if (review.postingFingerprint !== await postingHash(role) || stable(role.answers || {}) !== stable(review.answers || {})) return false;
-      const profileFile=await fileAt(directory,"candidate/profile.json"), text=await profileFile.text();
-      if (!JSON.parse(text).confirmed || review.profileHash !== await hash(text)) return false;
+      const profileFile=await fileAt(directory,"candidate/profile.json"), bytes=await profileFile.arrayBuffer(), text=new TextDecoder().decode(bytes);
+      if (JSON.parse(text).confirmed!==true || review.profileHash !== await hash(bytes)) return false;
       for (const [kind,entry] of Object.entries(review.documents)) {
         const version=(role.documentVersions || []).find(v=>v.id===entry.id);
         if (!version || version.kind!==kind || role.currentDocuments?.[kind]!==entry.id || version.path!==entry.path || version.hash!==entry.hash || await hash(await (await fileAt(directory,entry.path)).arrayBuffer())!==entry.hash) return false;
-        if (/\.(pdf|docx|doc|rtf|txt)$/i.test(entry.path) && (!review.checks.rendered || !review.checks.extractedText)) return false;
+        if (/\.(pdf|docx|doc|rtf|txt)$/i.test(entry.path) && (review.checks.rendered!==true || review.checks.extractedText!==true)) return false;
       }
       return true;
     } catch { return false; }
@@ -112,11 +136,18 @@
     const view=clone(validate(state));
     for (const role of view.roles) {
       role.reviewCurrent=await reviewCurrent(role,directory);
-      role.reviewNeeded=!!role.review && !role.reviewCurrent;
+      role.reviewNeeded=role.reviewNeeded===true || (!!role.review && !role.reviewCurrent);
       for (const doc of [...(role.documentVersions || []),...(role.resumeVersions || [])]) {
-        if (doc.status === "approved" && !(role.reviewCurrent && role.review.documents?.[doc.kind]?.id===doc.id && role.review.documents[doc.kind].hash===doc.hash)) {
-          doc.status="needs review"; doc.label=(doc.label || "Document").replace("(approved)","(needs review)");
-        }
+        const kind=doc.kind || ((role.resumeVersions||[]).some(v=>v.id===doc.id)?"resume":"attachment");
+        const approved=role.reviewCurrent && role.review.documents?.[kind]?.id===doc.id && role.review.documents[kind].hash===doc.hash;
+        if(doc.status==="approved" && !approved)doc.status="needs review";
+        if(doc.status==="submitted" && !submittedVersion(role,doc) && kind==="resume")doc.status="unconfirmed copy";
+        const title=kind==="resume"?"Resume":kind==="cover_letter"?"Cover letter":"Attachment";
+        doc.label=title+" ("+(doc.status || "working")+")";
+      }
+      for(const material of role.materials||[]){
+        material.linkKind=/brief/i.test(material.label || "")?"posting_brief":/original posting/i.test(material.label || "")||material.path.includes("/postings/")?"posting_snapshot":"file";
+        material.label=material.linkKind==="posting_brief"?"Posting brief":material.linkKind==="posting_snapshot"?"Saved posting":"Saved file";
       }
       role.quickLinks=[];
       for (const [kind,title] of [["resume","Resume"],["cover_letter","Cover letter"]]) {
@@ -129,19 +160,34 @@
     view.viewFingerprint=await hash(stable(view)); return view;
   }
   class Session {
-    constructor(){this.state=null;this.baseline=null;this.handle=null;this.directory=null;}
-    async openFile(fileOrHandle,directory=null){
+    constructor(){this.state=null;this.baseline=null;this.handle=null;this.directory=null;this.view=null;this.pendingCopy=null;}
+    async openFile(fileOrHandle,directory=null,expectedWorkspaceId=null){
       const handle=typeof fileOrHandle.getFile === "function" ? fileOrHandle : null;
       const file=handle ? await handle.getFile() : fileOrHandle, text=await file.text(), parsed=validate(JSON.parse(text));
-      this.state=parsed;this.baseline=text;this.handle=handle;this.directory=directory;return parsed;
+      if(expectedWorkspaceId && parsed.workspaceId!==expectedWorkspaceId)fail("The saved file belongs to another workspace. Reconnect intentionally to switch.");
+      if(this.pendingCopy && stable(parsed)!==stable(this.pendingCopy.state))fail("Your pending copy has not been reconciled. Keep it for your agent, or explicitly discard it first.");
+      const view=await project(parsed,directory);
+      this.state=parsed;this.baseline=text;this.handle=directory?handle:null;this.directory=directory;this.view=view;
+      if(directory)this.pendingCopy=null;
+      return parsed;
     }
     async openDirectory(directory){return this.openFile(await directory.getFileHandle("tracker.json"),directory);}
-    async refresh(){if(!this.handle)fail("Reopen tracker.json to read the latest saved copy.");return this.openFile(this.handle,this.directory);}
+    async refresh(){
+      if(!this.handle)fail("Reopen tracker.json to read the latest saved copy.");
+      return this.openFile(this.handle,this.directory,this.state.workspaceId);
+    }
     async save(next){
       validate(next);
       if(!this.state || next.workspaceId!==this.state.workspaceId || next.revision!==this.state.revision+1)fail("The tracker changed. Refresh and review your draft before saving.");
       const text=JSON.stringify(next,null,2)+"\n";
-      if(!this.handle)return {status:"copy_required",text,state:clone(next)};
+      if(this.pendingCopy)fail("Reconcile the pending copy with your agent before another save.");
+      if(!this.handle || !this.directory){
+        const changes=[];
+        for(const role of next.roles){const before=this.state.roles.find(r=>r.id===role.id);for(const field of ["rank","interest","notes","application","applicationHistory","submissions"]){if(stable(before?.[field]??null)!==stable(role[field]??null))changes.push({roleId:role.id,field,before:before?.[field]??null,after:role[field]??null});}}
+        const handoff={schemaVersion:1,type:"job-hunt-tracker-handoff",workspaceId:next.workspaceId,baseRevision:this.state.revision,baselineHash:await hash(this.baseline),changes,recordedAt:new Date().toISOString()};
+        const copy=JSON.stringify(handoff,null,2)+"\n";
+        this.pendingCopy={text:copy,state:clone(next),baseline:this.baseline,handoff};return {status:"copy_required",text:copy,state:clone(next)};
+      }
       const check=async()=>{if(await (await this.handle.getFile()).text()!==this.baseline)fail("The tracker changed. Refresh and review your draft before saving.");};
       await check();
       if(this.directory){
@@ -155,5 +201,9 @@
       this.state=clone(next);this.baseline=text;return {status:"saved",text,state:this.state};
     }
   }
-  globalThis.JobHuntFiles={validate,safePath,patch,reorder,stable,hash,postingHash,fileAt,reviewCurrent,project,Session};
+  function postingLink(role){
+    const verified=role.availability==="verified_listing" && role.evidence?.authority==="employer" && role.evidence.httpStatus===200;
+    return {label:verified?"Employer posting":"Posting source (unverified)",url:verified?(role.verifiedEmployerUrl||role.evidence.sourceUrl||role.url):role.url};
+  }
+  globalThis.JobHuntFiles={validate,safePath,patch,reorder,stable,hash,postingHash,fileAt,reviewCurrent,project,submittedVersion,postingLink,Session};
 })();

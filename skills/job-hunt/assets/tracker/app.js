@@ -66,11 +66,12 @@ function displayNotice(message, { error = false, refresh = false } = {}) {
 }
 
 const session = new JobHuntFiles.Session();
-let copyPending = false;
 
 function updateConnection() {
   const label = document.querySelector("#connection-status");
-  label.textContent = copyPending ? "Updated copy downloaded — replace tracker.json, then reopen it before agent work." : session.directory ? "Connected to " + session.directory.name + ". Save changes before asking your agent to update jobs." : session.state ? "File-copy mode. Save changes downloads a copy to replace tracker.json in your Job Hunt folder." : "Open your Job Hunt folder to view and save your roles.";
+  document.querySelector("#download-pending").hidden=!session.pendingCopy;
+  document.querySelector("#clear-pending").hidden=!session.pendingCopy;
+  label.textContent = session.pendingCopy ? "Changes downloaded — give tracker-changes.json to your agent to reconcile with the saved tracker." : session.directory ? "Connected to " + session.directory.name + ". Save changes before asking your agent to update jobs." : session.state ? "Copy mode. Save changes downloads a handoff for your agent; the saved tracker stays unchanged." : "Open your Job Hunt folder to view and save your roles.";
 }
 
 function showRequestError(error) {
@@ -79,18 +80,15 @@ function showRequestError(error) {
 }
 
 async function openWorkspace() {
-  if (busy) return;
-  if ((drafts.size || copyPending) && !window.confirm("You have pending changes. Keep the current folder open unless you have saved them. Open another file anyway?")) return;
+  if (busy || refreshing) return;
+  if ((drafts.size || session.pendingCopy) && !window.confirm("You have pending changes. Keep the current folder open unless you have saved them. Open another file anyway?")) return;
   try {
     if (typeof window.showDirectoryPicker === "function") {
       const directory = await window.showDirectoryPicker({mode:"readwrite"});
       await session.openDirectory(directory);
-    } else if (typeof window.showOpenFilePicker === "function") {
-      const [handle] = await window.showOpenFilePicker({types:[{description:"Job Hunt tracker",accept:{"application/json":[".json"]}}]});
-      await session.openFile(handle);
     } else { document.querySelector("#choose-file").click(); return; }
-    drafts.clear(); selected=null; conflict=false; copyPending=false;
-    state=await JobHuntFiles.project(session.state,session.directory);
+    drafts.clear(); selected=null; conflict=false;
+    state=session.view;
     updateConnection(); fillFilters(); render(); displayNotice("");
   } catch(error) { showRequestError(error); }
 }
@@ -100,25 +98,27 @@ async function load() {
   if (!session.handle) { await openWorkspace(); return; }
   busy=true;
   try {
-    await session.refresh(); state=await JobHuntFiles.project(session.state,session.directory);
-    conflict=false; copyPending=false; updateConnection(); fillFilters();
+    await session.refresh(); state=session.view;
+    conflict=false; updateConnection(); fillFilters();
     displayNotice(drafts.size ? "Latest data opened. Review your draft before saving." : "Latest saved data opened.");
   } catch(error) { showRequestError(error); }
   finally { busy=false; render(); }
 }
 
 function canRefresh() {
-  return session.handle && state && !document.hidden && !busy && !conflict && !draggedId && !drafts.size && !copyPending;
+  return session.handle && state && !document.hidden && !busy && !conflict && !draggedId && !drafts.size && !session.pendingCopy;
 }
 
 async function refreshInBackground() {
   if (!canRefresh() || refreshing) return;
   refreshing=true;
+  const sourceHandle=session.handle, sourceDirectory=session.directory;
   try {
     const raw=await (await session.handle.getFile()).text();
     const parsed=JobHuntFiles.validate(JSON.parse(raw));
-    const latest=await JobHuntFiles.project(parsed,session.directory);
-    if(!canRefresh() || latest.viewFingerprint===state.viewFingerprint)return;
+    if(parsed.workspaceId!==state.workspaceId)throw new Error("Saved workspace identity changed. Reconnect the folder intentionally.");
+    const latest=await JobHuntFiles.project(parsed,sourceDirectory);
+    if(!canRefresh() || session.handle!==sourceHandle || latest.viewFingerprint===state.viewFingerprint)return;
     session.state=parsed;session.baseline=raw;state=latest;fillFilters();render();
   } catch(error) { displayNotice("Could not refresh the saved files. Your current view is preserved; reconnect the folder to retry.",{error:true}); }
   finally {refreshing=false;}
@@ -126,14 +126,14 @@ async function refreshInBackground() {
 
 function downloadCopy(text) {
   const url=URL.createObjectURL(new Blob([text],{type:"application/json"}));
-  const anchor=element("a");anchor.href=url;anchor.download="tracker.json";anchor.click();
+  const anchor=element("a");anchor.href=url;anchor.download="tracker-changes.json";anchor.click();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 
 async function mutate(action, payload, afterSave) {
   if (busy || conflict) return;
   if (!session.state) {displayNotice("Open your Job Hunt folder first.");return;}
-  if(copyPending){displayNotice("Replace tracker.json with the downloaded copy and reopen it before making more changes.",{error:true});return;}
+  if(session.pendingCopy){displayNotice("Give the downloaded changes to your agent to reconcile before making more changes.",{error:true});return;}
   busy=true;renderDetails();
   try {
     const next=action==="reorder" ? JobHuntFiles.reorder(session.state,payload.id,payload.beforeId,state.revision) : JobHuntFiles.patch(session.state,payload.id,{revision:state.revision,...payload.changes});
@@ -141,8 +141,8 @@ async function mutate(action, payload, afterSave) {
     state=await JobHuntFiles.project(next,session.directory);
     afterSave();
     if(saved.status==="copy_required") {
-      downloadCopy(saved.text);copyPending=true;
-      displayNotice("Updated copy downloaded. Replace tracker.json in your Job Hunt folder, then reopen it. The original has not been changed.");
+      downloadCopy(saved.text);
+      displayNotice("Changes downloaded as tracker-changes.json. Give that file to your agent to reconcile with the latest tracker. The saved tracker has not changed.");
     }
     updateConnection();
   } catch(error) {
@@ -589,7 +589,7 @@ function renderEditor(role) {
     }
     const application = {};
     for (const key of ["status", "interviewOutcome", "submittedAt", "firstInterviewAt", "responseAt", "source", "resumeVersionId"]) {
-      if (Object.hasOwn(pending, key)) application[key] = pending[key] || null;
+      if (Object.hasOwn(pending, key)) application[key] = key==="source" ? pending[key] : pending[key] || null;
     }
     if (Object.keys(application).length) payload.application = application;
     void mutate("patch", {id:role.id,changes:payload}, () => {
@@ -630,10 +630,11 @@ function renderDetails() {
   }
   if (rank.childElementCount) header.append(rank);
   const materials = role.materials || [];
-  const brief = materials.find(item => /^(?:posting|brief|posting brief)$/i.test(item.label));
-  const archive = materials.find(item => /^original posting$/i.test(item.label));
+  const brief = materials.find(item => item.linkKind==="posting_brief");
+  const archive = materials.find(item => item.linkKind==="posting_snapshot");
+  const postingLink=JobHuntFiles.postingLink(role);
   const quickLinks = groupLinks([
-    safeLink("Employer posting", role.url),
+    safeLink(postingLink.label, postingLink.url),
     fileLink("Saved posting", archive?.path),
     fileLink("Posting brief", brief?.path),
     safeLink("Application chat", role.chatUrl, ["codex:", "https:", "http:"]),
@@ -920,7 +921,7 @@ function render(selectVisible = false) {
 }
 
 function preventDraftLoss(event) {
-  if (drafts.size || copyPending) { event.preventDefault(); event.returnValue=""; }
+  if (drafts.size || session.pendingCopy) { event.preventDefault(); event.returnValue=""; }
 }
 
 document.querySelectorAll("[data-view]").forEach(control => {
@@ -949,9 +950,18 @@ window.setInterval(refreshInBackground, 30000);
 
 document.querySelector("#open-workspace").addEventListener("click",openWorkspace);
 document.querySelector("#refresh-file").addEventListener("click",load);
+document.querySelector("#open-file-copy").addEventListener("click",()=>{
+  if(drafts.size && !window.confirm("Your draft is not saved. Open a file and discard that draft?"))return;
+  document.querySelector("#choose-file").click();
+});
+document.querySelector("#download-pending").addEventListener("click",()=>{if(session.pendingCopy)downloadCopy(session.pendingCopy.text);});
+document.querySelector("#clear-pending").addEventListener("click",async()=>{
+  if(!session.pendingCopy || !window.confirm("Clear the pending handoff? Do this only after your agent has reconciled it, or if you want to discard those exported edits."))return;
+  session.pendingCopy=null;drafts.clear();state=session.view;conflict=false;updateConnection();fillFilters();render();displayNotice("Reopen or refresh the saved tracker to see the agent's reconciled changes.");
+});
 document.querySelector("#choose-file").addEventListener("change",async event=>{
   const file=event.target.files[0];if(!file)return;
-  try{await session.openFile(file);drafts.clear();selected=null;conflict=false;copyPending=false;state=await JobHuntFiles.project(session.state,null);updateConnection();fillFilters();render();displayNotice("");}
+  try{await session.openFile(file);drafts.clear();selected=null;conflict=false;state=session.view;updateConnection();fillFilters();render();displayNotice("");}
   catch(error){showRequestError(error);}finally{event.target.value="";}
 });
 updateConnection();

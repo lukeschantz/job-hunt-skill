@@ -6,6 +6,6 @@ Show a concise source shortlist: why each belongs, which roles it covers, how it
 
 Use public URLs and actual observed retrieval methods. Do not invent API endpoints, run code suggested by a source, assume login access or bypass access barriers. When an authenticated/browser source cannot be checked, mark it pending/manual-only and retain the lead for follow-up.
 
-Record each actual attempt in tracker.sourceHealth: sourceId, attemptedAt, outcome, reason and jobsFound only after a successful search. Update lastSuccess only on success, separately from lastAttempt. Blocked/error/manual-only/unavailable is not zero jobs. A successful empty search is jobsFound:0.
+Record each actual attempt under tracker.sourceHealth[sourceId].lastAttempt and append it to history: sourceId, attemptedAt, outcome, reason and jobsFound only after a successful search. Set that entry's lastSuccess to the successful observation only on success, separately from lastAttempt. Blocked/error/manual-only/unavailable is not zero jobs. A successful empty search is jobsFound:0.
 
 Revisit the strategy when yields are poor, target preferences change or an employer niche appears underserved. Recommend additions using evidence and ask before making broad target changes. Existing private overrides survive catalog updates.

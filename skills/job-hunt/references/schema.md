@@ -38,7 +38,7 @@ Profile: `{schemaVersion:1, revision, confirmed, name, facts, sources, history}`
 
 Preferences: `{schemaVersion:1, confirmed, roleFamilies:[], locations:[], compensation:null, schedule:null}` plus chosen constraints. Compensation is null or `{minimum, target, currency, period, basis}`; period annual/monthly/hourly, basis base/ote/total/unknown. Unresolved terms are null. Requested schedule includes cadence (manual/daily/weekly/weekdays/custom), IANA timezone, specific time/days, effortMinutes and notification preferences chosen by the person.
 
-Sources: `{schemaVersion:1, confirmed, selections:[], privateSources:[]}`. Selection: `{sourceId, enabled, priority, query}`. Private source records use the public catalog shape; overrides and private queries survive catalog updates. SourceHealth stores lastAttempt separately from lastSuccess and actual outcomes success/blocked/error/manual_only/unavailable. jobsFound is a number only for successful searches.
+Sources: `{schemaVersion:1, confirmed, selections:[], privateSources:[]}`. Selection: `{sourceId, enabled, priority, query}`. Private source records use the public catalog shape; overrides and private queries survive catalog updates. sourceHealth is keyed by sourceId. Each entry stores lastAttempt (an observation object), optional lastSuccess (the latest successful observation), and history. An observation contains sourceId, attemptedAt, outcome and reason; jobsFound is a number only for successful searches. Outcomes are success/blocked/error/manual_only/unavailable. Failed attempts never advance lastSuccess.
 
 ## Documents and reviews
 
@@ -60,4 +60,4 @@ Run summaries contain id, startedAt/finishedAt, status completed/partial/interru
 
 A focused handoff names private workspace path/ID, job ID, current posting/evidence, candidate fact mapping, unknowns, desired documents and review state. HostLinks stores only actual returned/user-confirmed IDs or URLs. A Claude CLI session ID does not imply a clickable web URL.
 
-A schedule receipt records host, actual status, requested schedule and its fingerprint, confirmedOptIn, native task ID and actual evidence. A prompt alone is prompt_only/guided_pending. Changed preferences require native reconciliation; manual cadence is never an active recurring task. No receipt is fabricated from a suggested future action.
+A schedule receipt records host, actual status, requestedSchedule and scheduleFingerprint, confirmedOptIn, native task ID and actual evidence. scheduleFingerprint is SHA-256 of the canonical sorted JSON encoding of the current preferences.schedule object, using the same canonical encoding specified above. A prompt alone is prompt_only/guided_pending. Changed preferences require native reconciliation; manual cadence is never an active recurring task. No receipt is fabricated from a suggested future action.
