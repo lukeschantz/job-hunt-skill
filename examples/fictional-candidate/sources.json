@@ -1,0 +1,8 @@
+{
+  "confirmed": true,
+  "selections": [
+    {"sourceId": "vc-platform", "enabled": true, "priority": 1, "query": "program operations UK", "reason": "Fictional approved family"},
+    {"sourceId": "venture-capital-careers", "enabled": true, "priority": 2, "query": "community UK", "reason": "Fictional approved family"}
+  ],
+  "privateSources": []
+}

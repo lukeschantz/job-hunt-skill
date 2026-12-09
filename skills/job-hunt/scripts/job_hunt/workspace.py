@@ -67,3 +67,16 @@ def doctor(root: Path) -> dict:
     except (OSError, ValueError, KeyError) as error:
         result['workspace']['error'] = str(error)
     return result
+
+
+def save_capabilities(root: Path, capabilities: dict) -> dict:
+    from .store import ValidationError, read_json, atomic_json, safe_path, workspace_lock
+    if not isinstance(capabilities,dict):raise ValidationError('Provide capabilities by host.')
+    allowed={'research','browser','export','conversations','scheduling'}
+    for host,values in capabilities.items():
+        if host not in ('codex','claude-code') or not isinstance(values,dict):raise ValidationError('Capabilities need codex/claude-code host objects.')
+        if set(values)-allowed or any(v not in ('available','unavailable','unknown') for v in values.values()):raise ValidationError('Record available/unavailable/unknown for known capabilities.')
+    with workspace_lock(root):
+        path=safe_path(root,'workspace.json');config=read_json(path)
+        config.setdefault('capabilities',{}).update(capabilities);config['capabilitiesCheckedAt']=utcnow();atomic_json(path,config)
+    return config['capabilities']

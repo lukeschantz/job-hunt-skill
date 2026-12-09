@@ -1,0 +1,11 @@
+{
+  "profile": {
+    "name": "Morgan Example",
+    "confirmed": true,
+    "facts": [
+      {"id": "F001", "text": "Coordinated community events and participant communications for a fictional nonprofit program.", "status": "candidate_confirmed", "sources": ["fictional-report"]},
+      {"id": "F002", "text": "Completed coursework; no awarded graduate degree is claimed.", "status": "candidate_confirmed", "sources": ["fictional-report"]}
+    ]
+  },
+  "sources": [{"id": "fictional-report", "kind": "fictional_candidate_report", "note": "Synthetic development example; no real person or employer."}]
+}

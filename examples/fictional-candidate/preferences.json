@@ -1,0 +1,7 @@
+{
+  "confirmed": true,
+  "roleFamilies": ["program operations", "community"],
+  "locations": ["UK remote"],
+  "compensation": {"minimum": 55000, "target": 70000, "currency": "GBP", "period": "annual", "basis": "base"},
+  "schedule": null
+}
