@@ -40,9 +40,9 @@ The opening snapshot is populated from the actual saved workspace records. Start
 
 ## Local helper
 
-The helper request handler and browser host client are tested against real temporary files without starting a network listener. Checks cover direct saves, backups, preserved notes, stale content/revisions, concurrent edits, token/host/origin guards and document path isolation. Starting the actual helper for the person's private folder requires permission. A live browser save and agent readback remain pending until then.
+The helper request handler and browser host client are tested against real temporary files without starting a network listener. Checks cover direct saves, backups, preserved notes, stale content/revisions, concurrent edits, token/host/origin guards and document path isolation. Starting the actual helper for the person's private folder requires permission. The approved live browser save and agent readback are recorded below.
 
-All 13 local-helper handler/client checks pass against actual temporary files without a network listener, alongside the 46 existing protocol checks. Additional cases cover a concurrent edit during file flush, verified orphan-lock recovery, the configured bound origin and failed-startup retry status. No helper listener has been started for the real workspace pending approval.
+All 13 local-helper handler/client checks pass against actual temporary files without a network listener, alongside the 46 existing protocol checks. Additional cases cover a concurrent edit during file flush, verified orphan-lock recovery, the configured bound origin and failed-startup retry status. These pre-start checks were followed by the approved live verification below.
 
 ## Live helper verification
 
