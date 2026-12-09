@@ -12,6 +12,7 @@ from uuid import uuid4
 from .store import load_state as load_workspace_state, update_state as update_workspace_state, RevisionConflict, ValidationError, safe_path
 from .workspace import SKILL_ROOT
 from .research import normalize_pay
+from .documents import current_review
 TRACKER_DIR = SKILL_ROOT / 'assets/tracker'
 ASSETS = {
     '/': ('index.html', 'text/html; charset=utf-8'),
@@ -328,11 +329,13 @@ def tracker_view(server):
     state = copy.deepcopy(server.load_state())
     for role in state['roles']:
         normalize_pay(role)
+        review_stale = bool(role.get('review')) and not current_review(server.root,role)
+        if review_stale: role['reviewNeeded']=True
         links=[]
         for kind, title in [('resume','Resume'),('cover_letter','Cover letter')]:
             docs=[v for v in role.get('documentVersions',[]) if v.get('kind')==kind and v.get('status')!='submitted']
             if docs:
-                doc=docs[-1]; label=title+' ('+doc.get('status','working')+')'
+                doc=next((v for v in docs if v['id']==role.get('currentDocuments',{}).get(kind)),docs[-1]); label=title+' ('+('needs review' if review_stale and doc.get('status')=='approved' else doc.get('status','working'))+')'
             else:
                 matcher=('resume','résumé') if kind=='resume' else ('cover letter',)
                 docs=[m for m in role.get('materials',[])+role.get('resumeVersions',[]) if any(t in m.get('label','').casefold() for t in matcher)]
