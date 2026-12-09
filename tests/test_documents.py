@@ -20,6 +20,7 @@ class DocumentTests(PrivateTest):
     def test_file_edit_and_profile_change_invalidate_exact_review(self):
         api,folder,review=self.prepare();api.record_review(self.root,'role-one',review)
         self.assertTrue(api.review_is_current(self.root,'role-one'))
+        self.assertEqual(next(v for v in load_state(self.root)['roles'][0]['resumeVersions'] if v['id']==review['documentIds']['resume'])['status'],'approved')
         (folder/'Resume.md').write_text('Changed under same filename')
         self.assertFalse(api.review_is_current(self.root,'role-one'))
 

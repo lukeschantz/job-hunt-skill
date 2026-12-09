@@ -660,7 +660,7 @@ function renderDetails() {
     ["Work type", role.workType],
     ["Posting check", role.postingCheck],
     ["Availability", role.availability],
-    ["Review", role.reviewNeeded ? "Posting changed; review current drafts" : null],
+    ["Review", role.reviewNeeded ? "Review current profile, posting and document versions" : null],
   ]);
   const editor = renderEditor(role);
   details.append(detailSection("My tracking", editor));
@@ -669,7 +669,9 @@ function renderDetails() {
   if (research.childElementCount) details.append(detailSection("Screening", research, "research"));
   const files = element("ul", undefined, "assets");
   const paths = new Set();
-  for (const item of [...materials, ...(role.resumeVersions || []), ...(role.documentVersions || [])]) {
+  const currentIds = new Set(Object.values(role.currentDocuments || {}));
+  const documents = [...(role.documentVersions || [])].reverse().sort((a, b) => Number(currentIds.has(b.id)) - Number(currentIds.has(a.id)));
+  for (const item of [...documents, ...(role.resumeVersions || []), ...materials]) {
     if (!item.path || paths.has(item.path)) continue;
     const link = fileLink(item.label || item.path, item.path);
     if (link) {

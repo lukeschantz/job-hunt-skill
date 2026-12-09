@@ -78,6 +78,8 @@ def record_review(root: Path, job_id: str, review: dict) -> dict:
             exports=exports and exported
             documents[kind]={'id':identity,'path':version['path'],'hash':version['hash']}
             version['status']='approved';version['label']=('Resume' if kind=='resume' else 'Cover letter' if kind=='cover_letter' else 'Attachment')+' (approved)'
+            for resume in role.get('resumeVersions',[]):
+                if resume['id']==identity:resume.update(status=version['status'],label=version['label'])
             role.setdefault('currentDocuments',{})[kind]=identity
         prior=role.get('review')
         if prior:role.setdefault('reviewHistory',[]).append(prior)
@@ -117,4 +119,3 @@ def record_submission(root: Path, job_id: str, evidence: dict) -> dict:
         archive=safe_path(root,f'jobs/{job_id}/submitted/{submission_id}')
         if archive.exists():shutil.rmtree(archive)
         raise
-
