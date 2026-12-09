@@ -1,0 +1,4 @@
+interface:
+  display_name: "Job Hunt"
+  short_description: "Private job research and reviewed applications"
+  default_prompt: "Use $job-hunt to set up my private job search workspace."
