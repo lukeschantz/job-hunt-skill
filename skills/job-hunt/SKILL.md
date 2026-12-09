@@ -18,7 +18,7 @@ Keep the installed skill's reusable assets separate from the person's private Jo
 | Prepare/review an application | [Applications](references/applications.md) | Exact documents, reviewed answers and supported autofill |
 | Host conversations or scheduling | [Codex](references/codex.md) or [Claude Code](references/claude-code.md) | Actual native actions or complete guided handoffs |
 
-Copy the four tracker assets from `assets/tracker/` into the person's private folder. The person opens its `index.html` and grants browser access to that folder. Read/write the same `tracker.json` using [the shared schema](references/schema.md). Save user edits before taking an agent write turn; reread the latest files, back up before updates and ask them to refresh afterward. Do not overwrite a stale whole-file copy.
+Create the private JSON files, then ask for permission to start the packaged local tracker helper for that exact folder. The agent handles startup and opens its actual local URL. Routine tracker edits save directly through the helper. Read/write the same `tracker.json` using [the shared schema](references/schema.md). Save user edits before taking an agent write turn; reread the latest files, back up before updates and ask them to refresh afterward. Do not overwrite a stale whole-file copy.
 
 Research owns posting facts and dated evidence. Preserve IDs, ranks, notes, interest, answers, outcome history, document versions and chat links. Report inaccessible sources separately from successful searches with zero results. Missing pages alone do not establish closure.
 

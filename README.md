@@ -8,24 +8,22 @@ Give this package to your agent and ask:
 
 > Install Job Hunt and walk me through setting up my job search.
 
-The agent walks you through your current resume, the work you want, compensation and practical constraints. It creates a private Job Hunt folder, researches suitable places to search and opens your tracker.
+The agent walks through your current resume, the work you want, compensation and practical constraints. It creates your private Job Hunt folder and researches appropriate sources.
 
-Open `index.html` in that private folder to see your saved roles immediately. The first time you save, select the Job Hunt folder when the browser asks. The tracker and agent use the same saved JSON files. Save your changes before asking the agent to update the search, then choose **Refresh saved files** when it finishes.
+After you approve access to that folder, the agent starts the local tracker helper and gives you a link. Open it and use the tracker normally. **Save changes** writes directly to your private JSON files, which the agent can read. Reopening the link reads your current saved records. Save your edits before asking the agent to update the search; refresh afterward.
 
-Browser folder access provides direct saving and document opening. Where only file opening is available, Save changes downloads `tracker-changes.json`. Give that handoff to your agent to reconcile with the current tracker. Its before/after values let the agent preserve newer edits. The connection message keeps pending changes visible until reconciled or explicitly discarded.
+The helper runs on your computer and is accessible only through loopback. Setup checks the available runtime and asks before installing anything missing. The agent handles startup and technical commands. Ask it to reopen the tracker or stop the helper when needed.
 
 ## Use it your way
 
-- **Talk to your agent:** change targets, discover specialist job sites, refresh stale roles and pending leads, or prepare a selected application.
-- **Use the tracker:** search/filter/sort roles, set interest, reorder priorities, write notes, record application outcomes and view progress.
-- **Review one role:** open the posting, resume and cover letter together. Copy a preparation prompt for a focused conversation. Native chat/project creation follows the host's actual capabilities.
-- **Prepare applications:** the agent maps requirements to confirmed facts, creates tailored drafts and exports, and presents the exact packet for review. Approved-field autofill stops before submission unless you explicitly authorize that application.
+- **Talk to your agent:** change targets, discover specialist sites, refresh stale roles and pending leads, or prepare a selected application.
+- **Use the tracker:** filter/sort jobs, mark interest, reorder priorities, write notes, record outcomes and view progress.
+- **Review one role:** open posting, resume and cover letter together. Copy preparation context for a focused conversation; native project/chat creation follows the host's actual capabilities.
+- **Prepare applications:** the agent maps requirements to confirmed facts, creates tailored documents and exports, and presents exact versions for human review. Autofill uses the host's available browser tools and stops before submission unless specifically authorized.
 - **Choose a schedule:** the agent uses supported host scheduling after you choose timing, timezone and effort. Actual setup and run coverage are recorded.
 
-Your private folder holds your profile, search preferences, source selection, jobs, drafts and submitted copies. The reusable skill holds instructions, templates, a public source catalog and the HTML tracker assets. Personal candidate files belong only in the private folder.
+Your private folder holds candidate records, search preferences, jobs, documents and backups. The reusable package contains the skill, local helper, public source catalog and tracker assets. Personal data stays in the private folder.
 
 ## Review and sharing
 
-Read the [design](docs/design.md), [plan](docs/plan.md) and [verification record](docs/verification.md). The [browser checks](tests/browser/index.html) exercise the shared-file protocol with fictional records. The [package list](package-files.txt) identifies the reusable files for a review archive.
-
-This is a private development package. License selection and publication remain separate decisions.
+See the [design](docs/design.md), [plan](docs/plan.md), [verification record](docs/verification.md) and [package list](package-files.txt). Private development package; license selection and publication remain separate decisions.

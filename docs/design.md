@@ -1,33 +1,26 @@
 # Job Hunt
 
-A reusable skill for a person who already uses Codex or Claude Code. They talk to their agent and use an interactive HTML tracker. The agent handles workspace setup, job research, document preparation and file maintenance. The person supplies career facts and preferences, reviews applications and controls submission.
+A reusable skill for a person who already uses Codex or Claude Code. They talk to their agent and use an interactive HTML tracker. The agent handles setup, research, document preparation and file maintenance. The person supplies facts/preferences, reviews applications and controls submission.
 
-## The person's experience
+## Shared memory
 
-1. Ask the agent to set up Job Hunt, provide a current resume and discuss desired work, compensation, geography and practical constraints.
-2. Review the candidate facts and source strategy the agent prepares.
-3. Open the tracker supplied by the agent. Connect the private Job Hunt folder through the browser's folder chooser. Review roles, set interest, reorder priorities, write notes and record outcomes.
-4. Ask the agent to refresh the search or prepare a selected role. Save tracker edits before handing work to the agent; refresh when it finishes.
-5. Open tailored resume and cover-letter files beside the posting. Review the actual application packet before approved-field autofill. Submit remains a separate user decision.
+The person's private folder holds tracker.json, candidate facts/preferences, selected sources, evidence, drafts and submitted copies. The tracker and agent use the same JSON records.
 
-## Files
+The skill includes a small local helper that serves the HTML tracker and saves permitted edits. The agent checks the available runtime and asks before any missing installation. Before starting the helper, obtain explicit permission for the selected folder and explain its read/write scope. The person does not manage commands.
 
-The skill contains instructions, templates, a small public source catalog and standard HTML, CSS and browser JavaScript assets. Each person has a separate private folder with `index.html`, supporting browser assets, `tracker.json`, candidate facts/preferences, selected sources and job documents. The agent copies assets and creates the person's files with its existing file tools.
+The helper binds to loopback on a free port. Each process has a random session token; requests must use the expected local host and same origin. User edits are restricted to personal fields and reordering. Compare the current revision and content fingerprint, back up the prior state, and replace JSON atomically. A write lock coordinates helper processes. The agent follows the same save/refresh handoff and lock when writing.
 
-The HTML tracker reads and writes the selected folder through browser file-access permission. A browser with folder access is the preferred experience. A file-only fallback opens JSON and downloads a change handoff for the agent. The handoff includes the saved baseline identity and exact before/after values. The agent reconciles those changes with current records; the person is never told to overwrite a newer tracker with an old full-file copy. A download leaves the saved tracker unchanged. Browser-only storage is not the durable record.
+Only recorded documents within the approved folder and the current candidate profile are readable through the helper. No general filesystem endpoint is exposed. Candidate originals, credentials and unrelated folders are not published. The installed skill remains candidate-free.
 
-The tracker and agent share the same JSON schema. Browser saves compare the current on-disk content with the loaded baseline and refuse stale writes. Personal fields survive research. Agent updates use backups, the latest revision and a coordinated save/refresh handoff with the person; file access is not a cross-process transaction. Preserve unknown fields, stable IDs, note/interest/rank/answer/outcome history and submitted copies.
+## Workflow
 
-## Agent workflow
+1. The person asks the agent to set up or continue Job Hunt. Resume, confirmed facts, targets and practical constraints are reviewed conversationally.
+2. The agent selects appropriate sources and presents the strategy.
+3. With permission, the agent opens the local tracker link. Jobs appear from saved JSON. Notes, interest, priorities and outcomes save directly.
+4. The person saves edits before handing work to the agent. Research refreshes posting facts and pending leads while preserving personal records; the tracker refreshes afterward.
+5. Each selected role has focused conversation context and direct document links. The agent creates supported drafts and exports, checks exact content and formatting, and records human review against file/profile/posting hashes.
+6. Browser-assisted application filling uses only reviewed values and files. Final submission is separate and specific. Known submitted copies are preserved; unknown versions are labelled honestly.
 
-Use current candidate-confirmed career facts and corrections. Keep unknown salary units, authorization, travel, credentials and requirements explicit. Research sources for the person's job families, record dated evidence and distinguish blocked access from zero results. Refresh interested roles and pending leads as well as discovering jobs.
+Native projects/chats, browser tools, document export and recurring research vary by host. Use actual tools and receipts or guided alternatives; never invent successful setup. A saved schedule prompt is pending until native creation succeeds. Research does not authorize accounts, outreach, submission or publication.
 
-For each selected role, prepare a complete focused-chat handoff. Create a project/chat only through actual supported host actions and the person's authorization; otherwise provide the full context for a guided conversation. Inspect content and rendered exports; reviews identify exact document hashes, answers, candidate facts and posting terms. Subsequent changes require review again.
-
-The tracker records explicit user reports of outcomes. Marking Applied records submitted document versions as unknown unless an actual immutable submission record identifies them. The agent preserves exact submitted copies when known and never guesses which working draft was sent.
-
-Recurring research uses the recipient's supported host scheduling controls after they choose cadence, timezone and effort. Record actual setup receipts and coverage. A written prompt alone is pending setup. Research never authorizes submission, outreach or account creation.
-
-## Distribution
-
-The package contains reusable assets only. Candidate originals, private queries, tracker state, documents and actual chat links stay in the person's folder. Demonstrations use fictional data. Distribution and license selection are separate decisions.
+The skill may retain an optional standalone HTML snapshot for viewing. The approved local tracker link is the direct-saving experience.

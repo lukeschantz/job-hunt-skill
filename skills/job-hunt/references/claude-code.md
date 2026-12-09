@@ -2,7 +2,7 @@
 
 Use the same skill folder in the person's supported Claude Code skills location. They can ask to use Job Hunt or invoke `/job-hunt`. Handle their private folder through the session's existing file tools and follow [Files](files.md).
 
-Give them the private tracker index.html link and verify it opens in an HTML-capable surface or their normal browser. Verify folder permission and a harmless saved note. Record actual permitted research/browser/export/conversations/scheduling capabilities as available/unavailable/unknown; do not assume another host's tools exist here.
+Ask for permission to start the packaged local helper for the chosen private folder, then open its actual loopback URL in the available browser. Verify a real saved edit and agent readback. Handle runtime checks/startup through the agent; ask before installing anything missing. Record actual permitted research/browser/export/conversations/scheduling capabilities as available/unavailable/unknown.
 
 For a chosen role, save a complete focused handoff with current private workspace path/ID, role ID, facts, evidence, unknowns and deliverables. Use supported project/session controls when available; otherwise guide the person to open the private Job Hunt folder and start a focused session with that handoff. Record only an actual returned/user-confirmed session ID. A session ID does not establish a universal clickable URL.
 

@@ -65,10 +65,16 @@ function displayNotice(message, { error = false, refresh = false } = {}) {
   notice.hidden = !message;
 }
 
-const session = new JobHuntFiles.Session();
+const hostText=document.querySelector("#job-hunt-host")?.textContent.trim();
+const session=hostText?new JobHuntHostSession(JSON.parse(hostText)):new JobHuntFiles.Session();
 
 function updateConnection() {
   const label = document.querySelector("#connection-status");
+  if(session.remote){
+    for(const id of ["open-workspace","open-file-copy","download-pending","clear-pending"])document.querySelector("#"+id).hidden=true;
+    label.textContent=session.connectionStatus==="connected"?"Connected to "+(session.config.workspaceName||"Job Hunt")+". Your edits save to the shared tracker.":"Could not connect to the local helper. Choose Refresh saved files to retry.";
+    return;
+  }
   document.querySelector("#download-pending").hidden=!session.pendingCopy;
   document.querySelector("#clear-pending").hidden=!session.pendingCopy;
   label.textContent = session.pendingCopy ? "Changes downloaded — give tracker-changes.json to your agent to reconcile with the saved tracker." : session.directory ? "Connected to " + session.directory.name + ". Save changes before asking your agent to update jobs." : session.sourceMode==="snapshot" ? "Showing your saved jobs. Folder permission will be requested when you save." : session.state ? "Copy mode. Save changes downloads a handoff for your agent; the saved tracker stays unchanged." : "Open your Job Hunt folder to view and save your roles.";
@@ -95,7 +101,7 @@ async function openWorkspace() {
 
 async function load() {
   if (busy) return;
-  if (!session.handle) { await openWorkspace(); return; }
+  if (!session.handle && !session.remote) { await openWorkspace(); return; }
   busy=true;
   try {
     await session.refresh(); state=session.view;
@@ -136,6 +142,7 @@ async function mutate(action, payload, afterSave) {
   if(session.pendingCopy){displayNotice("Give the downloaded changes to your agent to reconcile before making more changes.",{error:true});return;}
   busy=true;renderDetails();
   try {
+    if(session.remote){const saved=await session.mutate(action,payload,state.revision);state=session.view;afterSave();updateConnection();return;}
     if(!session.directory && typeof window.showDirectoryPicker==="function"){
       const directory=await window.showDirectoryPicker({mode:"readwrite"});
       const connection=await session.connectDirectory(directory);
@@ -975,6 +982,9 @@ document.querySelector("#choose-file").addEventListener("change",async event=>{
 async function initialize(){
   state={schemaVersion:1,workspaceId:"",revision:0,roles:[],resumeFamilies:[]};
   fillFilters();render();
+  if(session.remote){
+    busy=true;try{await session.refresh();state=session.view;fillFilters();render();}catch(error){showRequestError(error);}finally{busy=false;updateConnection();render();}return;
+  }
   const snapshot=document.querySelector("#job-hunt-data")?.textContent.trim();
   if(snapshot){try{state=await session.openSnapshot(snapshot);fillFilters();render();}catch(error){showRequestError(error);}}
   updateConnection();

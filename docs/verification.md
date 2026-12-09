@@ -37,3 +37,9 @@ A fresh consumer used the skill/references/templates alone to create a fictional
 Independent review exposed save-mode, pending-handoff, connection-validation, review-flag/hash/label and submission-evidence issues. Regression checks failed before fixes and pass afterward. Exact asset/link checks cover the listed review package. This supplements the protocol checks without qualifying the untested real browser permission flow.
 
 The opening snapshot is populated from the actual saved workspace records. Startup and first-save checks cover snapshot loading, folder identity, newer on-disk data, safe embedded JSON and updating the HTML snapshot after saving. Actual browser display/permission confirmation remains a user walkthrough.
+
+## Local helper
+
+The helper request handler and browser host client are tested against real temporary files without starting a network listener. Checks cover direct saves, backups, preserved notes, stale content/revisions, concurrent edits, token/host/origin guards and document path isolation. Starting the actual helper for the person's private folder requires permission. A live browser save and agent readback remain pending until then.
+
+All 13 local-helper handler/client checks pass against actual temporary files without a network listener, alongside the 46 existing protocol checks. Additional cases cover a concurrent edit during file flush, verified orphan-lock recovery, the configured bound origin and failed-startup retry status. No helper listener has been started for the real workspace pending approval.

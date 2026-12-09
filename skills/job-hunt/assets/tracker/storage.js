@@ -227,3 +227,5 @@
   }
   globalThis.JobHuntFiles={validate,safePath,patch,reorder,stable,hash,postingHash,snapshotHTML,fileAt,reviewCurrent,project,submittedVersion,postingLink,Session};
 })();
+
+if(typeof module!=="undefined" && module.exports)module.exports=globalThis.JobHuntFiles;
