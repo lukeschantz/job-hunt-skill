@@ -17,7 +17,7 @@ The helper runs on your computer and is accessible only through loopback. Setup 
 ## Use it your way
 
 - **Talk to your agent:** change targets, discover specialist sites, refresh stale roles and pending leads, or prepare a selected application.
-- **Use the tracker:** filter/sort jobs, mark interest, reorder priorities, write notes, record outcomes and view progress.
+- **Use the tracker:** filter/sort jobs, change interest directly in each row, reorder priorities, write notes, record outcomes and view progress. Row interest changes save immediately; other edits use **Save changes**.
 - **Review one role:** open posting, resume and cover letter together. Copy preparation context for a focused conversation; native project/chat creation follows the host's actual capabilities.
 - **Prepare applications:** the agent maps requirements to confirmed facts, creates tailored documents and exports, and presents exact versions for human review. Autofill uses the host's available browser tools and stops before submission unless specifically authorized.
 - **Choose a schedule:** the agent uses supported host scheduling after you choose timing, timezone and effort. Actual setup and run coverage are recorded.

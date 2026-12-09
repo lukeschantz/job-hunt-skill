@@ -140,7 +140,7 @@ async function mutate(action, payload, afterSave) {
   if (busy || conflict) return;
   if (!session.state) {displayNotice("Open your Job Hunt folder first.");return;}
   if(session.pendingCopy){displayNotice("Give the downloaded changes to your agent to reconcile before making more changes.",{error:true});return;}
-  busy=true;renderDetails();
+  busy=true;render();
   try {
     if(session.remote){const saved=await session.mutate(action,payload,state.revision);state=session.view;afterSave();updateConnection();return;}
     if(!session.directory && typeof window.showDirectoryPicker==="function"){
@@ -396,7 +396,15 @@ function renderRow(role) {
   primary.append(choose);
   roleCell.append(primary);
   const interest = element("td");
-  interest.append(tag(role.interest || "unmarked", interests));
+  const interestValue = drafts.get(role.id)?.interest ?? role.interest ?? "unmarked";
+  const interestControl = selectInput("interest", interestValue, Object.entries(interests));
+  interestControl.className = "row-interest";
+  interestControl.dataset.tone = interestValue;
+  interestControl.setAttribute("aria-label", "Interest for " + role.title + " at " + role.company);
+  interestControl.title = drafts.get(role.id)?.interest !== undefined ? "Unsaved interest — review before saving" : "Change interest";
+  interestControl.disabled = busy || conflict || !!session.pendingCopy;
+  interestControl.addEventListener("change", () => { void changeInterest(role, interestControl.value); });
+  interest.append(interestControl);
   const stage = element("td");
   stage.append(tag(stageOf(role), stages));
   const price = tablePay(role);
@@ -412,6 +420,29 @@ function renderRow(role) {
   if (date >= today && date <= week.toISOString().slice(0, 10)) deadline.classList.add("deadline-soon");
   tr.append(roleCell, interest, stage, pay, deadline);
   return tr;
+}
+
+async function changeInterest(role, value) {
+  if (busy || conflict || session.pendingCopy) { render(); return; }
+  const draft = { ...(drafts.get(role.id) || {}) };
+  if (value === (role.interest || "unmarked")) {
+    delete draft.interest;
+    if (Object.keys(draft).length) drafts.set(role.id, draft);
+    else drafts.delete(role.id);
+    render();
+    return;
+  }
+  draft.interest = value;
+  drafts.set(role.id, draft);
+  await mutate("patch", { id: role.id, changes: { interest: value } }, () => {
+    const pending = drafts.get(role.id);
+    if (pending) {
+      delete pending.interest;
+      if (!Object.keys(pending).length) drafts.delete(role.id);
+    }
+    displayNotice("Interest saved for " + role.company + ".");
+  });
+  rows.querySelector('[data-role-id="' + role.id + '"] .row-interest')?.focus({ preventScroll: true });
 }
 
 function selectRole(id, focusDetails = false) {

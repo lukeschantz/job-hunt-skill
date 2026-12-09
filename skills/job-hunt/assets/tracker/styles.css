@@ -89,7 +89,7 @@ textarea { resize: vertical; }
 .table-wrap { max-height: max(420px, calc(100dvh - 264px)); overflow: auto; border-radius: 9px; }
 table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 13px; }
 .role-column { width: auto; }
-.interest-column { width: 92px; }
+.interest-column { width: 112px; }
 .stage-column { width: 105px; }
 .pay-column { width: 143px; }
 .date-column { width: 77px; }
@@ -120,6 +120,13 @@ tbody tr.drop-after td { box-shadow: inset 0 -2px var(--accent); }
 .tag[data-tone="pass"], .tag[data-tone="rejected"], .tag[data-tone="withdrawn"] { color: #e3bdc8; background: #44323e; }
 .tag[data-tone="unconfirmed"], .tag[data-tone="unmarked"] { color: var(--muted); background: transparent; padding-left: 0; font-weight: 500; }
 .tag[data-tone="applied"] { color: #d3d4fb; background: #363c62; }
+.row-interest { width: 100%; min-height: 30px; padding: 4px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.row-interest:disabled { opacity: .6; cursor: default; }
+.row-interest[data-tone="high"] { color: #d1f6e3; background: #24483e; }
+.row-interest[data-tone="interested"] { color: #bbeaff; background: #214758; }
+.row-interest[data-tone="maybe"] { color: #f0d294; background: #493e2e; }
+.row-interest[data-tone="pass"] { color: #e3bdc8; background: #44323e; }
+.row-interest[data-tone="unmarked"] { color: var(--muted); }
 .numeral { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pay-values { white-space: normal; }
 .deadline-soon { color: var(--amber); }
@@ -183,7 +190,7 @@ tbody tr.drop-after td { box-shadow: inset 0 -2px var(--accent); }
 @media (max-width: 1150px) {
   .filter-grid { grid-template-columns: repeat(4, minmax(145px, 1fr)); }
   .pay-column { width: 92px; }
-  .interest-column { width: 80px; }
+  .interest-column { width: 108px; }
   .stage-column { width: 90px; }
   .date-column { width: 69px; }
   th, td { padding-inline: 6px; }
@@ -212,7 +219,7 @@ tbody tr.drop-after td { box-shadow: inset 0 -2px var(--accent); }
   th:first-child, td:first-child { padding-left: 8px; }
   th:last-child, td:last-child { padding-right: 4px; }
   th, td { padding-inline: 3px; }
-  .interest-column { width: 61px; }
+  .interest-column { width: 96px; }
   .stage-column { width: 71px; }
   .pay-column { width: 69px; }
   .date-column { width: 51px; }
