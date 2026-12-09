@@ -38,3 +38,4 @@ tests/ui/theme.test.cjs
 tests/helper/backend-audit.test.cjs
 skills/job-hunt/assets/tracker/theme.js
 tests/ui/contrast.test.cjs
+tests/ui/csv.test.cjs

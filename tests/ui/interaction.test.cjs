@@ -419,3 +419,16 @@ test('helper save guidance distinguishes list interest from the detail form', ()
   assert.match(h.get('#save-hint').textContent,/Interest in the list saves immediately/);
   assert.match(h.get('#save-hint').textContent,/Save changes.*detail form/);
 });
+
+test('CSV button exports raw saved records in filtered sorted order and preserves drafts',async()=>{
+  const Files=require('../../skills/job-hunt/assets/tracker/storage.js');
+  const raw=[{...role,id:'a',company:'Zulu',payMin:45,payPeriod:'hourly'},{...role,id:'b',company:'Alpha'},{...role,id:'c',company:'Hidden',interest:'pass'}];
+  const h=harness(raw.map(r=>({...r,payMin:null})),Files);h.context.raw=raw;
+  h.run("session.state={roles:raw};drafts.set('a',{notes:'unsaved'});sortControl.value='company';render();");
+  let blob,anchor;
+  h.context.URL={createObjectURL(value){blob=value;return 'blob:export';},revokeObjectURL(){}};
+  const create=h.context.document.createElement;h.context.document.createElement=tag=>{const n=create(tag);if(tag==='a')anchor=n;return n;};
+  await h.get('#export-csv').fire('click');
+  assert.ok(blob,'CSV download must be created by the real click handler');
+  const text=await blob.text();assert.ok(text.indexOf('"b","Alpha"')<text.indexOf('"a","Zulu"'));assert.ok(!text.includes('"c","Hidden"'));assert.match(text,/"45"/);assert.ok(!text.includes('unsaved'));assert.match(anchor.download,/^job-hunt-\d{4}-\d{2}-\d{2}\.csv$/);assert.equal(h.run('drafts.size'),1);
+});

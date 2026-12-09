@@ -4,13 +4,14 @@ December 9, 2026. The normal tracker is qualified here in the macOS Codex in-app
 
 ## Automated checks
 
-All **106 checks pass**:
+All **114 checks pass**:
 
 | Suite | Checks | What it exercises |
 | --- | ---: | --- |
 | Helper handler/client | 13 | Actual temporary-file saves, backups, stale/concurrent writes, retry, origin/token/path boundaries |
 | Backend regressions | 8 | Exact document provenance, ODT review, identifiable versions, safe standalone handoffs and reconciliation |
-| UI interactions | 24 | Actual application handlers with DOM/file boundaries doubled: filters, sorts, drafts, selection, analytics, refresh races and connection status |
+| UI interactions | 25 | Actual application handlers with DOM/file boundaries doubled: filters, sorts, drafts, selection, analytics, refresh races and connection status |
+| CSV export | 7 | Unicode/quoting, raw hourly pay, exact current/historical URLs, posting-file sources, read failures, spreadsheet formula protection and ordering |
 | Row presentation | 7 | Source pay, compatible units, deadline text/date/year and explicit unknowns |
 | Appearance | 6 | Dark default, sun/moon toggle, remembered choice, storage failure and cross-tab updates |
 | Palette contrast | 2 | Text/state-label contrast of at least 4.5:1 and control boundaries of at least 3:1 in both palettes |
@@ -44,6 +45,10 @@ The measured 1,000-role navigation-to-ready interval was **945 ms**; the agent-d
 Actual PDF exports from the earlier synthetic journeys were rendered and inspected. The tracker serves only registered documents inside the approved folder; inspection and submitted-version claims require exact kind, ID, path, hash and evidence. An explicit Applied report preserves unknown submission dates and versions rather than inferring the current draft.
 
 This is engineering acceptance and a visual/keyboard design pass. It is not an independent nontechnical-human usability study.
+
+## Real-data CSV acceptance
+
+The actual browser downloaded the current 66-role list, a one-role search and the full 80-role list sorted by company. An independent CSV reader checked row count/order, saved pay/deadline/notes/interest/stage and every primary posting URL against the private tracker. The full export contains 322 per-role source URL entries and 99 saved posting snapshot references, with no unread snapshots. Employer/capture-source metadata from those snapshots was also checked against the exported links. The JSON remained at its prior revision and exact content hash. Personal CSV files and acceptance evidence stay outside the package.
 
 ## Remaining qualification limits
 

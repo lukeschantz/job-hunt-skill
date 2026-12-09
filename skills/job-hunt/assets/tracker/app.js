@@ -41,6 +41,7 @@ let busy = false;
 let conflict = false;
 let draggedId = null;
 let refreshing = false;
+let exportingCSV = false;
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -136,6 +137,26 @@ function downloadCopy(text) {
   const url=URL.createObjectURL(new Blob([text],{type:"application/json"}));
   const anchor=element("a");anchor.href=url;anchor.download="tracker-changes.json";anchor.click();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+async function downloadCSV() {
+  if(exportingCSV || busy || !session.state || !visible.length)return;
+  const saved=new Map(session.state.roles.map(role=>[role.id,role]));
+  const roles=visible.map(role=>saved.get(role.id)).filter(Boolean);
+  exportingCSV=true;updateExportButton();
+  try{
+    const result=await JobHuntFiles.exportCSV(roles,session.directory);
+    const url=URL.createObjectURL(new Blob([result.text],{type:"text/csv;charset=utf-8"}));
+    const anchor=element("a");anchor.href=url;anchor.download="job-hunt-"+localToday()+".csv";anchor.click();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    displayNotice("Exported "+roles.length+" saved roles in the current filter and sort order."+(drafts.size?" Unsaved edits are excluded.":"")+(result.unread?" "+result.unread+" posting snapshots could not be read; see Source read errors in the CSV.":""));
+  }catch(error){showRequestError(error);}
+  finally{exportingCSV=false;updateExportButton();}
+}
+function updateExportButton(){
+  const control=document.querySelector("#export-csv");
+  control.disabled=exportingCSV || busy || !session.state || !visible.length;
+  control.textContent=exportingCSV?"Exporting…":"Export CSV";
 }
 
 async function mutate(action, payload, afterSave) {
@@ -347,6 +368,7 @@ function filterProblem(active) {
 }
 
 function updateQueue(useVisibleSelection = false) {
+  updateExportButton();
   if (!state) {
     document.querySelector("#queue-count").textContent = busy ? "Loading roles…" : "Roles unavailable";
     return;
@@ -354,6 +376,7 @@ function updateQueue(useVisibleSelection = false) {
   const active = readFilters();
   const problem = filterProblem(active);
   visible = problem ? [] : sorted(state.roles.filter(role => matches(role, active)));
+  updateExportButton();
   const passCount = state.roles.filter(role => role.interest === "pass").length;
   const filterCount = Object.entries(active).filter(([key, value]) => key !== "query" && value).length;
   const counter = document.querySelector("#filter-count");
@@ -1010,6 +1033,7 @@ filters.addEventListener("submit", event => event.preventDefault());
 filters.addEventListener("input", () => render(true));
 showPass.addEventListener("input", () => render(true));
 reloadButton.addEventListener("click", load);
+document.querySelector("#export-csv").addEventListener("click",downloadCSV);
 document.querySelector("#dismiss-notice").addEventListener("click", () => displayNotice(""));
 window.addEventListener("beforeunload", preventDraftLoss);
 window.addEventListener("focus", refreshInBackground);

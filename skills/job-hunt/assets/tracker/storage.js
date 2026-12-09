@@ -204,11 +204,30 @@
       this.pendingCopy={text:copy,state:clone(next),baseline:this.baseline,handoff};return {status:"copy_required",text:copy,state:clone(next)};
     }
   }
+  // A CSV is a read-only snapshot of raw saved records, not the projected UI.
+  async function exportCSV(roles,directory){
+    const headers=['Role ID','Company','Role','Job group','Role type','Location','Work type','Office days per week','Posted pay','Pay minimum','Pay maximum','Pay currency','Pay period','Pay basis','Deadline','Deadline wording','Posted date','Found date','Checked at','Posting check','Availability','Interest','Application stage','Submitted at','Application source','Fit','Next action','Notes','Original posting URL','Verified employer URL','Discovery URLs','Evidence source URLs','Historical source URLs','Snapshot source URLs','All posting and source URLs','Local posting snapshot paths','Source read errors'];
+    const cell=value=>{let text=value==null?'':String(value);if(typeof value!=='number'&&(/^[\t\r\n]/.test(text)||/^\s*[=+@-]/.test(text)))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
+    const urls=value=>{const found=[];const walk=v=>{if(typeof v==='string'){if(/^https?:\/\//i.test(v))found.push(v);}else if(Array.isArray(v))v.forEach(walk);else if(v&&typeof v==='object')for(const [key,item]of Object.entries(v)){if(/urls?$|^href$/i.test(key)||typeof item==='object')walk(item);}};walk(value);return [...new Set(found)];};
+    const textURLs=text=>[...new Set((text.match(/https?:\/\/[^\s<>"'\]`]+/gi)||[]).map(url=>{url=url.replace(/[.,;:]+$/,'');while(url.endsWith(')')&&(url.match(/\)/g)||[]).length>(url.match(/\(/g)||[]).length)url=url.slice(0,-1);return url;}))];
+    const lines=[headers.map(cell).join(',')];let unread=0;
+    for(const role of roles){
+      const discovery=urls(role.discoveryUrls),evidence=urls(role.evidence),history=urls(role.researchHistory);
+      const postingMaterials=(role.materials||[]).filter(m=>/posting/i.test([m.kind,m.label,m.path].filter(Boolean).join(' ')));
+      const paths=[...new Set(postingMaterials.map(m=>m.path).filter(Boolean))],snapshot=[],errors=[];
+      for(const path of paths){try{if(!directory)throw Error('folder not connected');const file=await fileAt(directory,path);snapshot.push(...textURLs(await file.text()));}catch{errors.push(path+' (source links not read)');unread++;}}
+      const snapshotURLs=[...new Set(snapshot)];
+      const all=urls([role.url,role.verifiedEmployerUrl,role.discoveryUrls,role.evidence,role.researchHistory,role.sourceUrl,role.sourceUrls,role.sources,postingMaterials,snapshotURLs]);
+      const values=[role.id,role.company,role.title,role.lane,role.roleType,role.location,role.workType,role.officeDays,role.postedPay,role.payMin,role.payMax,role.payCurrency,role.payPeriod,role.payBasis,role.deadline,role.deadlineText,role.postedDate,role.foundDate,role.checkedAt,typeof role.postingCheck==='object'?JSON.stringify(role.postingCheck):role.postingCheck,role.availability,role.interest,role.application?.status,role.application?.submittedAt,role.application?.source,role.fit,role.nextAction,role.notes,role.url,role.verifiedEmployerUrl,discovery.join('\n'),evidence.join('\n'),history.join('\n'),snapshotURLs.join('\n'),all.join('\n'),paths.join('\n'),errors.join('\n')];
+      lines.push(values.map(cell).join(','));
+    }
+    return {text:'\uFEFF'+lines.join('\r\n')+'\r\n',unread};
+  }
   function postingLink(role){
     const verified=role.availability==="verified_listing" && role.evidence?.authority==="employer" && role.evidence.httpStatus===200;
     return {label:verified?"Employer posting":"Posting source (unverified)",url:verified?(role.verifiedEmployerUrl||role.evidence.sourceUrl||role.url):role.url};
   }
-  globalThis.JobHuntFiles={validate,safePath,patch,reorder,stable,hash,postingHash,snapshotHTML,fileAt,reviewCurrent,project,submittedVersion,postingLink,Session};
+  globalThis.JobHuntFiles={exportCSV,validate,safePath,patch,reorder,stable,hash,postingHash,snapshotHTML,fileAt,reviewCurrent,project,submittedVersion,postingLink,Session};
 })();
 
 if(typeof module!=="undefined" && module.exports)module.exports=globalThis.JobHuntFiles;
