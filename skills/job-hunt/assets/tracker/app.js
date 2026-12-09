@@ -65,83 +65,90 @@ function displayNotice(message, { error = false, refresh = false } = {}) {
   notice.hidden = !message;
 }
 
-async function request(path, options) {
-  const response = await fetch(path, options);
-  const data = await response.json();
-  if (!response.ok) throw Object.assign(new Error(data.error || "The tracker could not finish that request."), { status: response.status });
-  return data;
+const session = new JobHuntFiles.Session();
+let copyPending = false;
+
+function updateConnection() {
+  const label = document.querySelector("#connection-status");
+  label.textContent = copyPending ? "Updated copy downloaded — replace tracker.json, then reopen it before agent work." : session.directory ? "Connected to " + session.directory.name + ". Save changes before asking your agent to update jobs." : session.state ? "File-copy mode. Save changes downloads a copy to replace tracker.json in your Job Hunt folder." : "Open your Job Hunt folder to view and save your roles.";
 }
 
 function showRequestError(error) {
-  const message = error instanceof TypeError || error instanceof SyntaxError
-    ? "The tracker server is unavailable. Check that it is running and try again."
-    : error.message;
-  displayNotice(message, { error: true, refresh: !state || conflict });
+  if (error.name === "AbortError") return;
+  displayNotice(error.message || "The file could not be opened or saved. Your draft is still here.", {error:true, refresh:conflict});
+}
+
+async function openWorkspace() {
+  if (busy) return;
+  if ((drafts.size || copyPending) && !window.confirm("You have pending changes. Keep the current folder open unless you have saved them. Open another file anyway?")) return;
+  try {
+    if (typeof window.showDirectoryPicker === "function") {
+      const directory = await window.showDirectoryPicker({mode:"readwrite"});
+      await session.openDirectory(directory);
+    } else if (typeof window.showOpenFilePicker === "function") {
+      const [handle] = await window.showOpenFilePicker({types:[{description:"Job Hunt tracker",accept:{"application/json":[".json"]}}]});
+      await session.openFile(handle);
+    } else { document.querySelector("#choose-file").click(); return; }
+    drafts.clear(); selected=null; conflict=false; copyPending=false;
+    state=await JobHuntFiles.project(session.state,session.directory);
+    updateConnection(); fillFilters(); render(); displayNotice("");
+  } catch(error) { showRequestError(error); }
 }
 
 async function load() {
   if (busy) return;
-  busy = true;
-  const reviewDraft = conflict && drafts.size > 0;
-  reloadButton.disabled = true;
+  if (!session.handle) { await openWorkspace(); return; }
+  busy=true;
   try {
-    state = await request("/api/tracker", { cache: "no-store" });
-    conflict = false;
-    if (reviewDraft) displayNotice("Data refreshed. Review your draft before saving.");
-    else displayNotice("");
-    fillFilters();
-  } catch (error) {
-    showRequestError(error);
-  } finally {
-    busy = false;
-    reloadButton.disabled = false;
-    render();
-  }
+    await session.refresh(); state=await JobHuntFiles.project(session.state,session.directory);
+    conflict=false; copyPending=false; updateConnection(); fillFilters();
+    displayNotice(drafts.size ? "Latest data opened. Review your draft before saving." : "Latest saved data opened.");
+  } catch(error) { showRequestError(error); }
+  finally { busy=false; render(); }
 }
 
 function canRefresh() {
-  return state && !document.hidden && !busy && !conflict && !draggedId && !drafts.size;
+  return session.handle && state && !document.hidden && !busy && !conflict && !draggedId && !drafts.size && !copyPending;
 }
 
 async function refreshInBackground() {
   if (!canRefresh() || refreshing) return;
-  refreshing = true;
+  refreshing=true;
   try {
-    const latest = await request("/api/tracker", { cache: "no-store" });
-    if (!canRefresh() || latest.viewFingerprint === state.viewFingerprint) return;
-    state = latest;
-    fillFilters();
-    render();
-  } catch {
-    // A background check can wait for the next poll if the server is offline.
-  } finally {
-    refreshing = false;
-  }
+    const raw=await (await session.handle.getFile()).text();
+    const parsed=JobHuntFiles.validate(JSON.parse(raw));
+    const latest=await JobHuntFiles.project(parsed,session.directory);
+    if(!canRefresh() || latest.viewFingerprint===state.viewFingerprint)return;
+    session.state=parsed;session.baseline=raw;state=latest;fillFilters();render();
+  } catch(error) { displayNotice("Could not refresh the saved files. Your current view is preserved; reconnect the folder to retry.",{error:true}); }
+  finally {refreshing=false;}
 }
 
-async function mutate(path, method, payload, afterSave) {
+function downloadCopy(text) {
+  const url=URL.createObjectURL(new Blob([text],{type:"application/json"}));
+  const anchor=element("a");anchor.href=url;anchor.download="tracker.json";anchor.click();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+async function mutate(action, payload, afterSave) {
   if (busy || conflict) return;
-  busy = true;
-  renderDetails();
+  if (!session.state) {displayNotice("Open your Job Hunt folder first.");return;}
+  if(copyPending){displayNotice("Replace tracker.json with the downloaded copy and reopen it before making more changes.",{error:true});return;}
+  busy=true;renderDetails();
   try {
-    state = await request(path, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ revision: state.revision, ...payload }),
-    });
-    displayNotice("");
+    const next=action==="reorder" ? JobHuntFiles.reorder(session.state,payload.id,payload.beforeId,state.revision) : JobHuntFiles.patch(session.state,payload.id,{revision:state.revision,...payload.changes});
+    const saved=await session.save(next);
+    state=await JobHuntFiles.project(next,session.directory);
     afterSave();
-  } catch (error) {
-    if (error.status === 409) {
-      conflict = true;
-      displayNotice("The tracker changed while you were editing. Refresh data to continue. Your draft will be kept.", { error: true, refresh: true });
-    } else {
-      showRequestError(error);
+    if(saved.status==="copy_required") {
+      downloadCopy(saved.text);copyPending=true;
+      displayNotice("Updated copy downloaded. Replace tracker.json in your Job Hunt folder, then reopen it. The original has not been changed.");
     }
-  } finally {
-    busy = false;
-    render();
-  }
+    updateConnection();
+  } catch(error) {
+    if(error.message.includes("changed")){conflict=true;displayNotice("The saved file changed while you were editing. Refresh to review it; your draft will be kept.",{error:true,refresh:true});}
+    else showRequestError(error);
+  } finally {busy=false;render();}
 }
 
 function filterControl(name) {
@@ -426,11 +433,21 @@ function safeLink(label, link, protocols = ["https:", "http:"]) {
 }
 
 function fileLink(label, path) {
-  if (typeof path !== "string" || !path || path.startsWith("/") || path.split("/").includes("..")) return null;
-  const anchor = element("a", label);
-  anchor.href = "/file?" + new URLSearchParams({ path });
-  anchor.target = "_blank";
-  anchor.rel = "noopener noreferrer";
+  if (!JobHuntFiles.safePath(path)) return null;
+  const anchor=element("a",label);anchor.href="#";
+  anchor.addEventListener("click",async event=>{
+    event.preventDefault();
+    if(!session.directory){displayNotice("Connect the Job Hunt folder to open this document, or ask your agent to open "+path+".");return;}
+    try {
+      const file=await JobHuntFiles.fileAt(session.directory,path);
+      const suffix=path.split(".").at(-1).toLowerCase();
+      const type=suffix==="pdf" ? "application/pdf" : ["md","txt","html","htm"].includes(suffix) ? "text/plain;charset=utf-8" : "application/octet-stream";
+      const url=URL.createObjectURL(new Blob([await file.arrayBuffer()],{type}));
+      const opened=element("a");opened.href=url;opened.target="_blank";opened.rel="noopener noreferrer";
+      if(type==="application/octet-stream")opened.download=file.name;
+      opened.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }catch(error){showRequestError(error);}
+  });
   return anchor;
 }
 
@@ -456,8 +473,8 @@ function detailSection(title, content, className = "") {
 }
 
 function versionSelect(role, selectedVersion) {
-  const options = [["", "Unspecified"], ...(role.resumeVersions || []).map(version => [version.id, version.label])];
-  if (selectedVersion && !options.some(([id]) => id === selectedVersion)) options.push([selectedVersion, "Recorded version"]);
+  const options = [["", "Versions unknown"], ...(role.resumeVersions || []).filter(version => version.status === "submitted").map(version => [version.id, version.label])];
+  if (selectedVersion && !options.some(([id]) => id === selectedVersion)) options.push([selectedVersion, "Reconcile recorded version with agent"]);
   return options;
 }
 
@@ -528,19 +545,7 @@ function renderEditor(role) {
     wrappedControl("Résumé used", selectInput("resumeVersionId", values.resumeVersionId, versionSelect(role, values.resumeVersionId)), true),
   );
 
-  fields.append(element("p", "To record a submission or change its résumé/date, ask your agent to record the actual submitted versions (or versions unknown). Then refresh here.", "full-width"));
-  const version = element("details", undefined, "resume-choice full-width");
-  version.open = Boolean(values.versionLabel || values.versionPath || values.versionFamily);
-  version.append(element("summary", "Add a résumé version"));
-  const versionFields = element("div", undefined, "edit-fields resume-choice-inner");
-  versionFields.append(
-    wrappedControl("Version label", input("versionLabel", values.versionLabel), true),
-    wrappedControl("Path relative to private workspace", input("versionPath", values.versionPath), true),
-    wrappedControl("Résumé family", selectInput("versionFamily", values.versionFamily,
-      [["", "Unspecified"], ...(state.resumeFamilies || []).map(family => [family.id, family.label])]), true),
-  );
-  version.append(versionFields);
-  fields.append(version);
+  fields.append(element("p", "Mark Applied only after submitting. Your agent records the exact submitted documents; until then their versions remain unknown.", "full-width"));
   const footer = element("div", undefined, "form-footer");
   const save = element("button", "Save changes", "save-button");
   save.type = "submit";
@@ -587,15 +592,7 @@ function renderEditor(role) {
       if (Object.hasOwn(pending, key)) application[key] = pending[key] || null;
     }
     if (Object.keys(application).length) payload.application = application;
-    if (pending.versionLabel || pending.versionPath || pending.versionFamily) {
-      if (!pending.versionLabel?.trim() || !pending.versionPath?.trim()) {
-        status.textContent = "Enter both a version label and a path.";
-        versionFields.querySelector(pending.versionLabel?.trim() ? '[name="versionPath"]' : '[name="versionLabel"]').focus();
-        return;
-      }
-      payload.resumeVersion = { label: pending.versionLabel.trim(), path: pending.versionPath.trim(), family: pending.versionFamily || null };
-    }
-    void mutate("/api/roles/" + encodeURIComponent(role.id), "PATCH", payload, () => {
+    void mutate("patch", {id:role.id,changes:payload}, () => {
       drafts.delete(role.id);
       displayNotice("Changes saved for " + role.company + ".");
     });
@@ -697,7 +694,7 @@ function reorder(id, targetId, after, direction) {
   const position = ordered.findIndex(role => role.id === targetId);
   if (position < 0) return;
   const beforeId = ordered[position + Number(after)]?.id ?? null;
-  void mutate("/api/reorder", "POST", { id, beforeId }, () => {
+  void mutate("reorder", { id, beforeId }, () => {
     displayNotice("Priority order saved.");
     if (direction) {
       requestAnimationFrame(() => {
@@ -923,7 +920,7 @@ function render(selectVisible = false) {
 }
 
 function preventDraftLoss(event) {
-  if (drafts.size) event.preventDefault();
+  if (drafts.size || copyPending) { event.preventDefault(); event.returnValue=""; }
 }
 
 document.querySelectorAll("[data-view]").forEach(control => {
@@ -950,4 +947,12 @@ window.addEventListener("focus", refreshInBackground);
 document.addEventListener("visibilitychange", refreshInBackground);
 window.setInterval(refreshInBackground, 30000);
 
-void load();
+document.querySelector("#open-workspace").addEventListener("click",openWorkspace);
+document.querySelector("#refresh-file").addEventListener("click",load);
+document.querySelector("#choose-file").addEventListener("change",async event=>{
+  const file=event.target.files[0];if(!file)return;
+  try{await session.openFile(file);drafts.clear();selected=null;conflict=false;copyPending=false;state=await JobHuntFiles.project(session.state,null);updateConnection();fillFilters();render();displayNotice("");}
+  catch(error){showRequestError(error);}finally{event.target.value="";}
+});
+updateConnection();
+state={schemaVersion:1,workspaceId:"",revision:0,roles:[],resumeFamilies:[]};fillFilters();render();

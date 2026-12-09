@@ -1,34 +1,29 @@
 ---
 name: job-hunt
-description: Use when a person wants a private job-search workspace, recurring vacancy research, a job tracker, tailored resumes and cover letters, or human-reviewed application assistance in Codex or Claude Code.
+description: Use when a person wants to set up a private job hunt, research vacancies, use an HTML job tracker, tailor resumes and cover letters, or prepare human-reviewed applications in Codex or Claude Code.
 ---
 
 # Job Hunt
 
-Keep the reusable skill separate from the person's private search workspace. Use the current resume, later confirmed corrections and chosen search terms; never inherit another person's records.
+Work through conversation and ordinary files. The person uses their agent and an interactive HTML tracker; you handle setup, research, document preparation and file maintenance with the tools actually available in this session.
 
-Run helpers with Python 3.11 or later:
+Keep the installed skill's reusable assets separate from the person's private Job Hunt folder. Use their current resume and later confirmed corrections. Templates are empty; examples are fictional.
 
-```sh
-python3 "<skill-directory>/scripts/job_hunt_cli.py" --help
-```
-
-Every command takes an explicit `--workspace`. Use a folder outside this installed skill. Read the relevant reference when entering a mode:
-
-| Request | Read | Outcome |
+| Request | Read | Result |
 | --- | --- | --- |
-| Set up or change targets | [Onboarding](references/onboarding.md) | Confirmed career facts/preferences and a private workspace |
-| Find where to search | [Sources](references/sources.md) | Personal source shortlist with honest access/coverage |
-| Search, refresh, schedule | [Research](references/research.md) | Dated observations merged without changing personal tracking |
-| Prepare, review, fill a form | [Applications](references/applications.md) | Exact document versions, reviewed answers and a focused handoff |
-| Host tools or new job conversation | [Codex](references/codex.md) or [Claude Code](references/claude-code.md) | Actual capability checks and supported native actions |
+| Set up or change the search | [Onboarding](references/onboarding.md) | Reviewed career facts, targets and a private folder |
+| Read/write shared files or open the tracker | [Files](references/files.md) | Safe JSON updates and a clear tracker handoff |
+| Find where to look | [Sources](references/sources.md) | Researched source shortlist and honest access/coverage |
+| Search, refresh or schedule | [Research](references/research.md) | Evidence-backed updates, preserved personal tracking, actual recurrence status |
+| Prepare/review an application | [Applications](references/applications.md) | Exact documents, reviewed answers and supported autofill |
+| Host conversations or scheduling | [Codex](references/codex.md) or [Claude Code](references/claude-code.md) | Actual native actions or complete guided handoffs |
 
-Use the supplied helpers for state changes, not whole-file regeneration. Preserve interest, rank, notes, application outcomes, saved answers, submitted documents and conversation links during research. List source failures separately from searches that returned no jobs; missing pages do not alone prove closure.
+Copy the four tracker assets from `assets/tracker/` into the person's private folder. The person opens its `index.html` and grants browser access to that folder. Read/write the same `tracker.json` using [the shared schema](references/schema.md). Save user edits before taking an agent write turn; reread the latest files, back up before updates and ask them to refresh afterward. Do not overwrite a stale whole-file copy.
 
-The agent does the research and writing with the user's available tools. The Python helper validates and stores results; it is not an autonomous crawler or a background AI service. An unavailable browser/export/schedule tool is an incomplete capability, not a successful operation.
+Research owns posting facts and dated evidence. Preserve IDs, ranks, notes, interest, answers, outcome history, document versions and chat links. Report inaccessible sources separately from successful searches with zero results. Missing pages alone do not establish closure.
 
-For a selected job, map requirements to confirmed facts; preserve current ownership and education wording. Prepare editable resume and cover letter drafts. Review content and actual PDF/DOCX exports before ready status. Review approval is tied to file hashes, answers, profile and posting; an edited file needs renewed review.
+Career facts remain exact: candidate corrections supersede stale wording; coursework is not an awarded degree; unknown scope, dates and metrics remain specific unknowns. Prepare meaningful drafts and inspect actual requested exports before approval. A review identifies exact document bytes, candidate-profile bytes, answers and current posting terms; edits require renewed review.
 
-Autofill only approved fields and exact approved exports. Hand off unknown answers and account challenges. Leave final submission to the user by default. An explicit instruction to submit applies only to that reviewed application, never to a scheduled run. Record `applied` only from observed confirmation or the candidate's explicit report.
+Use only approved values and exact reviewed files for autofill. Return new or unknown questions and account challenges to the person. Final submission is separate and specific to that reviewed application. Record Applied from an observed confirmation or explicit candidate report; preserve exact submitted copies when known and label unknown versions honestly.
 
-Use fictional examples for demonstrations. Do not install services, contact people, create accounts, publish data or change global settings as a side effect of setup.
+A host action is complete only after its actual tool/UI receipt is verified. A handoff prompt is not a created chat or schedule. Use fictional data for demonstrations. Setup does not authorize outreach, account creation, publication or global settings changes.

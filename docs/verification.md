@@ -1,43 +1,31 @@
-# Implementation and qualification
+# Verification
 
-Observed on December 9, 2026. This is a private development build, with no remote publication and no selected distribution license.
+Private development build, December 9, 2026.
 
-## Implemented and checked
+## Shared-file checks
 
-- JSON workspace setup, confirmed career facts/preferences, source selection, incremental research, tracker, exact document review, submission records, host handoffs and schedule receipt checks are implemented.
-- 58 standard-library tests pass on macOS with Python 3.14.2 and 3.12.14. Coverage includes separate-process locking, stale revisions, interrupted atomic replacement, corrupt/future state preservation, personal-field protection, snapshots, identity, pay units, review invalidation, immutable submitted copies, loopback HTTP guards and packaging.
-- JavaScript syntax and Codex skill structure validation pass. Runtime helpers need Python 3.11+ and a browser; Node/PyYAML are development checks only. Python 3.11 itself has not yet been exercised here.
-- A separate consumer used the skill in a disposable fictional workspace: onboarding, two sources, import, changed deadline, preserved identity/history, complete guided handoffs and honest unsupported scheduling. Missing input-shape examples found during that exercise were added to the routed references. Stale profile revisions were rejected.
-- A separate whole-branch review reproduced defects before release. Regression tests and fixes address private archive membership, demo overwrite prevention, private POSIX modes, stale profile updates, fragment-routed job identity, verified employer targets, corrected terms invalidating review, pay-group refresh, current document labels, write-response links, exact submission copies and manual-cadence guards. No reported blocker remains knowingly unfixed; this does not replace real host qualification.
+The browser-executable checks in `tests/browser/index.html` cover JSON validation, preserved unknown/personal fields, stale revisions, safe document paths, explicit outcome reports, submitted-version boundaries, reordering, shared-file saves, external edits, failed writes, file-copy status, invalid JSON and current-review fingerprints.
 
-## Fictional browser walkthrough
+The initial protocol run failed because file storage was not implemented. After implementation, 23/23 checks pass under the available JavaScript test engine. File-handle test doubles exercise the IO boundary; this is not evidence of real browser permission or operating-system persistence behavior. Actual end-to-end checks remain separate below.
 
-A temporary workspace contained a clearly fictional program coordinator, two source outcomes, a fictional posting, editable drafts and actual PDF exports. No real profile or search history was copied into it.
+## Browser and host qualification
 
-- Opened the loopback tracker in the Codex side browser; saved a note and retained direct resume and cover-letter links.
-- Opened both actual PDFs from the detail pane; inspected their single pages and extracted text. Coursework remained coursework, without an awarded-degree claim.
-- Copied a preparation prompt containing the explicit private workspace path, workspace ID and job ID.
-- Verified GBP display and GBP analytics labels, with zero confirmed submissions.
-- Used two tracker tabs to cause a revision conflict. The unsaved draft survived the conflict and refresh, then saved after review.
-- Filled only reviewed fictional answers in a separate controlled local form. Selected the exact reviewed resume and cover-letter PDFs; their filenames were visible in the controls. Left Submit untouched and the form visibly not submitted. The tracker remained unconfirmed.
+- The automated browser in this development session blocks local file URLs. Direct local opening, browser folder permission, real save/reopen, document opening and file-copy replacement require a manual recipient-browser walkthrough. They are not claimed as verified here.
+- The tracker uses relative HTML/CSS/JavaScript assets and browser file access. Folder connection is the preferred experience. A fallback download is explicitly pending replacement of tracker.json; it never claims the original was saved.
+- Actual Codex/Claude Code chat/project creation, exports, autofill and scheduling depend on the recipient's permitted host tools. No real job application, outreach, account or recurring task was created for package testing.
+- Browser/OS combinations and embedded HTML panels require their own actual walkthrough. A successful protocol test is not a compatibility guarantee.
 
-The host viewport override did not visibly produce a distinct narrow layout in this walkthrough, so mobile breakpoint qualification is pending.
+## Acceptance walkthrough
 
-## Remaining qualification
+Use a separate fictional folder and the installed skill alone:
 
-- **Native Claude Code:** the local launcher points at a missing executable. The shared CLI and guided handoff are tested; a real native Claude Code session/export/browser walkthrough is pending. No installation was repaired implicitly.
-- **Native Codex focused chats/projects and recurring research:** generic handoffs/receipts/guards are tested, but no test chat or real recurring task was created. Actual host setup and a real scheduled run remain to be checked in the recipient's environment, after their opt-in.
-- **Windows/Linux:** intended portability targets, not qualified platforms. Windows locking, permissions, timezone availability and browser/host integration need actual-system tests. There is no claim of successful native host parity.
-- **Live sources:** the catalog is a small dated seed. The fictional walkthrough is not live job research or proof of future source access. During setup, research suitable sources for the candidate and report access limits honestly.
-- **Release:** choose a license and review the explicit archive manifest before distribution. The archive builder uses exact checked-in asset paths and leak checks; it does not scan or include candidate workspaces. Updating that list requires deliberate review. Candidate facts always belong in the separate private workspace.
+1. Ask the agent to set up a fictional candidate, preserving coursework without claiming a degree, unknown compensation/authorization and two source choices.
+2. Open index.html, connect that folder, save a note/interest change, close/reopen and confirm the agent reads the same values.
+3. Have the agent add a fictional role and change its deadline. Refresh and confirm personal fields remain intact.
+4. Cause an external JSON edit while a browser draft is pending. Confirm stale save is refused and the draft survives refresh.
+5. Prepare exact resume/cover-letter exports, review and open both detail links. Edit a file/profile/deadline and confirm it needs review again.
+6. Mark Applied only as an explicit fictional report. Confirm versions remain unknown until the agent records exact immutable copies.
+7. Exercise file-copy mode: the original stays unchanged until the downloaded copy replaces it; reconnect and verify both tracker and agent see the update.
+8. Verify unavailable native actions remain guided/pending, and keep Submit untouched in a controlled application fixture.
 
-## Reproduce shared checks
-
-```sh
-python3 -B -m unittest discover -s tests -v
-node --check skills/job-hunt/assets/tracker/app.js
-python3 scripts/demo.py --workspace "<new-empty-fictional-test-folder>"
-python3 scripts/build_package.py --output "<new-review-archive.zip>"
-```
-
-The full development repository contains the test/demo/build scripts. The review ZIP contains only the explicitly listed installable skill, README, this qualification note and hash manifest. It is not a copy of the development folder.
+The reusable package must contain only its listed assets. Candidate profiles, originals, private tracker files, queries and actual chat links belong in separate private folders. Examples are fictional. Review the exact package list and file contents before sharing; choose a distribution license separately.

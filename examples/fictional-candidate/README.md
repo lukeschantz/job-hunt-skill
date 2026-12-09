@@ -1,12 +1,5 @@
-# Fictional development example
+# Fictional setup exercise
 
-Morgan Example, all candidate facts, documents and job observations are synthetic. These files are development inputs, not a candidate workspace or verified job recommendations. No real profiles are needed.
+These inputs describe a fictional candidate for testing guided setup. They are not automatically loaded. Use a separate temporary Job Hunt folder and follow the skill's setup conversation. Keep unknown preferences explicit and preserve coursework without claiming a degree.
 
-From the repository root:
-
-```sh
-python3 scripts/demo.py --workspace "<new-private-temporary-folder>"
-python3 skills/job-hunt/scripts/job_hunt_cli.py serve --workspace "<same-folder>" --port 0
-```
-
-The first command creates working Markdown drafts. They are deliberately not upload-ready exports. Use the host's document tools to export, inspect and register PDF/DOCX versions before reviewed autofill. The demo does not fetch jobs, create an automation, open a native conversation or submit an application.
+The agent copies tracker assets and empty templates, then applies the reviewed fictional inputs to that private test folder. Trackers and documents created during the exercise stay outside the reusable package.

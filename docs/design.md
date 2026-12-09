@@ -1,33 +1,33 @@
-# Job Hunt design
+# Job Hunt
 
-The first delivery is a private skill for an existing Codex or Claude Code user. The same reusable package supports different careers; private candidate data stays outside it. Public publication and a distribution license remain separate decisions.
+A reusable skill for a person who already uses Codex or Claude Code. They talk to their agent and use an interactive HTML tracker. The agent handles workspace setup, job research, document preparation and file maintenance. The person supplies career facts and preferences, reviews applications and controls submission.
 
-## Scope
+## The person's experience
 
-- Guided resume/profile onboarding with factual provenance, uncertainty and later corrections.
-- Candidate-chosen roles, seniority, industries, geography, compensation currency/period/basis, employment, benefits, travel and cadence.
-- A small reusable JSON source catalog, private source selection/queries, and separate health/coverage observations.
-- Agent-mediated discovery and incremental employer-fact refresh, preserving personal notes, ranks, interests, answers, outcomes, versions and chat links.
-- Local HTML tracker with direct resume/cover-letter links and honest availability/pay fields.
-- Tailored editable documents, actual requested exports, factual/visual/text review and exact version hashes.
-- Focused job conversations through available native tools, with complete guided handoffs otherwise.
-- Approved-field browser autofill; final submission requires a specific user instruction, with explicit evidence and immutable submitted copies.
-- User-selected native recurrence with actual setup receipts, source coverage, stale-receipt detection and no overlapping runs.
+1. Ask the agent to set up Job Hunt, provide a current resume and discuss desired work, compensation, geography and practical constraints.
+2. Review the candidate facts and source strategy the agent prepares.
+3. Open the tracker supplied by the agent. Connect the private Job Hunt folder through the browser's folder chooser. Review roles, set interest, reorder priorities, write notes and record outcomes.
+4. Ask the agent to refresh the search or prepare a selected role. Save tracker edits before handing work to the agent; refresh when it finishes.
+5. Open tailored resume and cover-letter files beside the posting. Review the actual application packet before approved-field autofill. Submit remains a separate user decision.
 
-## Storage and distribution
+## Files
 
-Use JSON files and ordinary document folders. No SQLite, database service, ORM, required external AI API key, hosted account system or background worker service. Python 3.11+ standard library helpers and static browser JavaScript run locally; the user's agent does research/writing with authorized tools.
+The skill contains instructions, templates, a small public source catalog and standard HTML, CSS and browser JavaScript assets. Each person has a separate private folder with `index.html`, supporting browser assets, `tracker.json`, candidate facts/preferences, selected sources and job documents. The agent copies assets and creates the person's files with its existing file tools.
 
-The installed skill owns reusable code, catalog and templates only. Each private workspace owns workspace settings, reviewed profile/preferences, selected sources, tracker state, snapshots, drafts, reviews, submissions, runs and backups. Atomic replacement, OS locks and expected revisions protect writes. Research uses a renewable 15-minute lease and a research-field whitelist. A failed request is not zero results, and a missing page is not proof of closure.
+The HTML tracker reads and writes the selected folder through browser file-access permission. A browser with folder access is the preferred experience. A file-only fallback can open JSON and download an updated copy; it clearly identifies that the person must replace the original before agent work resumes. File downloads never imply that the original has been updated. Browser-only storage is not the durable record.
 
-The tracker opens actual recorded links or copies a handoff. It does not invoke host tools through a fictitious HTML bridge. Capability-limited environments receive explicit guided alternatives and incomplete-qualification labels, not invented native chat IDs, schedules or export success.
+The tracker and agent share the same JSON schema. Browser saves compare the current on-disk content with the loaded baseline and refuse stale writes. Personal fields survive research. Agent updates use backups, the latest revision and a coordinated save/refresh handoff with the person; file access is not a cross-process transaction. Preserve unknown fields, stable IDs, note/interest/rank/answer/outcome history and submitted copies.
 
-## Review and integrity
+## Agent workflow
 
-Career confirmations supersede stale drafts; missing public artifacts do not erase confirmed contribution. Do not invent metrics, education completion, authorization, proficiency, preferences or hiring probabilities. Current reviews bind exact posting/profile fingerprints, answer values and document bytes. Changed bytes invalidate review. Draft/approved/applied are different states. Observed confirmation and candidate reports are both valid submission evidence, with exact or honestly unknown submitted versions.
+Use current candidate-confirmed career facts and corrections. Keep unknown salary units, authorization, travel, credentials and requirements explicit. Research sources for the person's job families, record dated evidence and distinguish blocked access from zero results. Refresh interested roles and pending leads as well as discovering jobs.
 
-A release archive is an explicit allowlist: exact reusable skill assets, installation README and qualification note, plus a hash manifest. Runtime/private files, real profiles, credentials, machine-specific paths and real conversation IDs are rejected. All demonstrations use fictional examples. No real accounts, recurring tasks, outreach or applications are created by package tests.
+For each selected role, prepare a complete focused-chat handoff. Create a project/chat only through actual supported host actions and the person's authorization; otherwise provide the full context for a guided conversation. Inspect content and rendered exports; reviews identify exact document hashes, answers, candidate facts and posting terms. Subsequent changes require review again.
 
-## Qualification
+The tracker records explicit user reports of outcomes. Marking Applied records submitted document versions as unknown unless an actual immutable submission record identifies them. The agent preserves exact submitted copies when known and never guesses which working draft was sent.
 
-Test the shared helpers on supported interpreters and storage concurrency. Walk through a fictional non-technical search with multiple sources, a changed deadline, exact document links, export review, stale approval and a controlled application form. Qualify actual host/OS capabilities separately. A source-code implementation or a passing unit test is not evidence that a native host tool exists or a live recurring task was created.
+Recurring research uses the recipient's supported host scheduling controls after they choose cadence, timezone and effort. Record actual setup receipts and coverage. A written prompt alone is pending setup. Research never authorizes submission, outreach or account creation.
+
+## Distribution
+
+The package contains reusable assets only. Candidate originals, private queries, tracker state, documents and actual chat links stay in the person's folder. Demonstrations use fictional data. Distribution and license selection are separate decisions.

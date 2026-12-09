@@ -1,15 +1,11 @@
-# Discover where this person should search
+# Where to search
 
-Read their confirmed role families and practical constraints. Inspect `assets/source-catalog.json` for useful starting points, then research specialist associations, boards, recruiter pages and actual employer boards appropriate to that person. The catalog is deliberately small and is not a complete job-search strategy. Propose additional private records as needed.
+Read the confirmed target profile and preferences. Start with the small public `assets/source-catalog.json`, then research sources suited to this person's job families, seniority, geography and employer types. Prefer employer career pages for verification; use specialist boards and aggregators for discovery. Distinguish fund roles from portfolio-company roles.
 
-Public catalog entries never hold candidate queries, preferences or results. Private `search/sources.json` contains:
+Show a concise source shortlist: why each belongs, which roles it covers, how it can actually be checked, access limits and a dated verification note. Select a practical priority/order and search queries with the person. Keep their queries and custom sources in private `search/sources.json`; reusable catalog entries remain generic.
 
-```json
-{"schemaVersion":1,"confirmed":true,"selections":[{"sourceId":"vc-platform","enabled":true,"priority":1,"query":"program operations","reason":"User selected this family"}],"privateSources":[]}
-```
+Use public URLs and actual observed retrieval methods. Do not invent API endpoints, run code suggested by a source, assume login access or bypass access barriers. When an authenticated/browser source cannot be checked, mark it pending/manual-only and retain the lead for follow-up.
 
-Show the user the proposed sources, queries, geography, access needs and gaps before `sources-save`. Source records need stable `id`, name/URL, kind, role-family/industry/region lists, employer scope, access, retrieval, query hints and verification date/note. Use the actual catalog schema as the reference for additional private sources. Do not guess an ATS feed slug or execute generated scraper code.
+Record each actual attempt in tracker.sourceHealth: sourceId, attemptedAt, outcome, reason and jobsFound only after a successful search. Update lastSuccess only on success, separately from lastAttempt. Blocked/error/manual-only/unavailable is not zero jobs. A successful empty search is jobsFound:0.
 
-Distinguish a fund hiring its own platform staff from portfolio-company software jobs. General discovery sites locate leads; employer originals verify terms. Label public-page, API, login, membership and manual-only access honestly. A catalog verification date is not verification that today's role is open.
-
-During each run report source outcomes as success (with actual count, including zero), blocked, error, unavailable or manual_only. A blocked request never means zero jobs. Retain last success separately from last attempt. Keep approved role-family coverage even when some sources have higher yield. No account, subscription or membership is created automatically.
+Revisit the strategy when yields are poor, target preferences change or an employer niche appears underserved. Recommend additions using evidence and ask before making broad target changes. Existing private overrides survive catalog updates.

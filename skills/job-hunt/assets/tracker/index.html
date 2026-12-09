@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Job Hunt Tracker</title>
-  <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="storage.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to tracker</a>
@@ -21,6 +22,11 @@
   </header>
 
   <main id="main" class="workspace">
+    <section class="connection" aria-label="Job Hunt files">
+      <div class="connection-actions"><button id="open-workspace" class="standard-button" type="button">Open Job Hunt folder</button><button id="refresh-file" class="small-button" type="button">Refresh saved files</button></div>
+      <p id="connection-status" class="muted" role="status">Open your Job Hunt folder to view and save your roles.</p>
+      <input id="choose-file" type="file" accept=".json,application/json" hidden>
+    </section>
     <div id="notice" class="notice" hidden>
       <p id="notice-message" role="status"></p>
       <button id="reload" type="button" class="small-button" hidden>Refresh data</button>
@@ -30,7 +36,7 @@
       <div class="queue-heading">
         <div>
           <h2>Role queue</h2>
-          <p id="queue-count" class="muted" aria-live="polite">Loading roles…</p>
+          <p id="queue-count" class="muted" aria-live="polite">Open your Job Hunt folder to get started.</p>
         </div>
         <label class="check-control"><input id="show-pass" type="checkbox"> <span id="show-pass-label">Show passed roles</span></label>
       </div>
@@ -62,7 +68,7 @@
             <label>Role type<select name="roleType"><option value="">Any role type</option></select></label>
             <label>Application stage<select name="stage"><option value="">Any stage</option></select></label>
             <label>Work arrangement<select name="arrangement"><option value="">Any arrangement</option></select></label>
-            <label>Location<input name="location" type="search" placeholder="e.g. NYC, Connecticut"></label>
+            <label>Location<input name="location" type="search" placeholder="Town, region or remote"></label>
             <label>Office days per week<select name="officeDays">
               <option value="">Any office schedule</option>
               <option value="0">0 days</option>

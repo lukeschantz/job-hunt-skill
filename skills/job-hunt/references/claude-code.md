@@ -1,13 +1,13 @@
-# Claude Code host integration
+# Claude Code
 
-Install the same skill folder in the user's supported Claude Code skills directory, commonly `~/.claude/skills/job-hunt`, and invoke `/job-hunt`. Use Python 3.11+ (`python` on some Windows installations, `python3` elsewhere). Do not assume Codex app tools or browser extensions exist here.
+Use the same skill folder in the person's supported Claude Code skills location. They can ask to use Job Hunt or invoke `/job-hunt`. Handle their private folder through the session's existing file tools and follow [Files](files.md).
 
-Run setup/doctor against the selected private folder. Inspect the active session's permitted research, browser, export and scheduling capabilities; record observations with `capabilities-save`. Keep unavailable features visibly incomplete. No additional AI API account is required by these helpers.
+Give them the private tracker index.html link and verify it opens in an HTML-capable surface or their normal browser. Verify folder permission and a harmless saved note. Record actual permitted research/browser/export/conversations/scheduling capabilities as available/unavailable/unknown; do not assume another host's tools exist here.
 
-Use `handoff --job ID --host claude-code` for each selected application. Use supported native project/session controls when exposed. Otherwise guide the person to open the private Job Hunt folder in Claude Code and start a new focused session with the complete handoff. Record an actual returned or user-confirmed session ID with `host-link-record`; a CLI session ID does not imply a universal clickable web URL. Reopening a session depends on the installed host's supported controls.
+For a chosen role, save a complete focused handoff with current private workspace path/ID, role ID, facts, evidence, unknowns and deliverables. Use supported project/session controls when available; otherwise guide the person to open the private Job Hunt folder and start a focused session with that handoff. Record only an actual returned/user-confirmed session ID. A session ID does not establish a universal clickable URL.
 
-Follow [research](research.md) and [applications](applications.md), using only the tools the person has authorized. Available browser tools may fill approved fields/exports; the skill does not silently install a browser/MCP integration. New mandatory/sensitive questions and account challenges go to the person. Final submission is separate and specific.
+Use actual authorized tools for [research](research.md) and [applications](applications.md). Browser tools may fill reviewed fields and files; missing integrations remain explicit limitations. Questions and account challenges return to the person, and final submission is separate and specific.
 
-Claude Code Desktop documents local scheduled tasks. If that surface exposes supported schedule creation, obtain the concrete cadence/timezone/effort and opt-in, generate `schedule-prompt`, create the native task and record the actual receipt. Otherwise provide the prompt and guided UI steps, with status pending. Do not write host internals or install an OS scheduler implicitly. A local task needs the desktop app open and computer awake; a local JSON workspace is not automatically cloud-accessible.
+If the person's installed surface provides scheduling, obtain timing/timezone/effort and opt-in for the concrete research-only prompt, create the native task and record its actual receipt. Otherwise provide guided setup with pending status. Local file availability and the host's scheduling requirements apply. Do not edit host internals or install a scheduler implicitly.
 
-Official references: [skills](https://code.claude.com/docs/en/skills), [Desktop scheduled tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks). Validate against the actual installed version.
+Official references: [skills](https://code.claude.com/docs/en/skills), [Desktop scheduled tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks). Confirm the person's installed surface.
