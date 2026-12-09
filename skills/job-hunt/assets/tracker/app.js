@@ -697,7 +697,11 @@ function renderDetails() {
     fileLink("Saved posting", archive?.path),
     fileLink("Posting brief", brief?.path),
     safeLink("Application chat", role.chatUrl, ["codex:", "https:", "http:"]),
-    ...(role.quickLinks || []).map(link => fileLink(link.label, link.path)),
+    ...(role.quickLinks || []).map(link => {
+      const anchor=fileLink(link.label.split(" · ")[0],link.path);
+      if(anchor){anchor.title=link.label;anchor.setAttribute("aria-label",link.label);}
+      return anchor;
+    }),
   ]);
   const handoff = button("Copy preparation prompt", "secondary", async () => {
     const prompt = `Use the job-hunt skill with private workspace ${JSON.stringify(state.workspacePath)} (workspace ID ${state.workspaceId}) to prepare job ${role.id} (${role.company} — ${role.title}). Read current files and review status before drafting; create a focused job conversation if supported.`;
