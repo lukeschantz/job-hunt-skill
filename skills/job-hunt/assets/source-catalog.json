@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "yc-startups",
+      "name": "YC startup jobs",
+      "url": "https://www.ycombinator.com/jobs",
+      "kind": "portfolio_network",
+      "roleFamilies": [
+        "engineering",
+        "product",
+        "operations",
+        "sales"
+      ],
+      "industries": [
+        "startups"
+      ],
+      "regions": [
+        "global"
+      ],
+      "employerScope": "portfolio",
+      "access": "public",
+      "retrieval": "public_page",
+      "queryHints": [],
+      "verifiedAt": "2026-12-09",
+      "verificationNote": "Public category and job links inspected; account-based application/profile features are separate."
+    },
+    {
+      "id": "usajobs",
+      "name": "USAJOBS",
+      "url": "https://www.usajobs.gov/",
+      "kind": "employer_board",
+      "roleFamilies": [
+        "public service",
+        "program management",
+        "administration"
+      ],
+      "industries": [
+        "government"
+      ],
+      "regions": [
+        "US"
+      ],
+      "employerScope": "employer",
+      "access": "public",
+      "retrieval": "public_page",
+      "queryHints": [],
+      "verifiedAt": "2026-12-09",
+      "verificationNote": "Official public search page inspected; individual hiring eligibility and application requirements need review."
+    },
+    {
+      "id": "vc-platform",
+      "name": "VC Platform job board",
+      "url": "https://www.vcplatform.com/jobs",
+      "kind": "specialist_board",
+      "roleFamilies": [
+        "fund platform",
+        "community",
+        "events",
+        "operations"
+      ],
+      "industries": [
+        "venture capital"
+      ],
+      "regions": [
+        "global"
+      ],
+      "employerScope": "fund",
+      "access": "public",
+      "retrieval": "public_page",
+      "queryHints": [],
+      "verifiedAt": "2026-12-09",
+      "verificationNote": "Public board and location/responsibility filters inspected; membership and email subscriptions are separate."
+    },
+    {
+      "id": "venture-capital-careers",
+      "name": "Venture Capital Careers",
+      "url": "https://venturecapitalcareers.com/",
+      "kind": "specialist_board",
+      "roleFamilies": [
+        "investing",
+        "fund platform",
+        "operations"
+      ],
+      "industries": [
+        "venture capital"
+      ],
+      "regions": [
+        "global"
+      ],
+      "employerScope": "mixed",
+      "access": "public",
+      "retrieval": "public_page",
+      "queryHints": [],
+      "verifiedAt": "2026-12-09",
+      "verificationNote": "Public listings inspected; fund and venture-backed company roles must be distinguished; account features are optional."
+    }
+  ]
+}
