@@ -71,13 +71,15 @@ const session=hostText?new JobHuntHostSession(JSON.parse(hostText)):new JobHuntF
 function updateConnection() {
   const label = document.querySelector("#connection-status");
   if(session.remote){
+    document.querySelector("#save-hint").textContent="Interest in the list saves immediately. Use Save changes for every edit in the detail form.";
     for(const id of ["open-workspace","open-file-copy","download-pending","clear-pending"])document.querySelector("#"+id).hidden=true;
     label.textContent=session.connectionStatus==="connected"?"Connected to "+(session.config.workspaceName||"Job Hunt")+". Your edits save to the shared tracker.":"Could not connect to the local helper. Choose Refresh saved files to retry.";
     return;
   }
+  document.querySelector("#save-hint").textContent="Edits download a handoff for your agent. Ask your agent for the tracker link to save directly.";
   document.querySelector("#download-pending").hidden=!session.pendingCopy;
   document.querySelector("#clear-pending").hidden=!session.pendingCopy;
-  label.textContent = session.pendingCopy ? "Changes downloaded — give tracker-changes.json to your agent to reconcile with the saved tracker." : session.directory ? "Connected to " + session.directory.name + ". Save changes before asking your agent to update jobs." : session.sourceMode==="snapshot" ? "Showing your saved jobs. Folder permission will be requested when you save." : session.state ? "Copy mode. Save changes downloads a handoff for your agent; the saved tracker stays unchanged." : "Open your Job Hunt folder to view and save your roles.";
+  label.textContent = session.pendingCopy ? "Changes downloaded — give tracker-changes.json to your agent to reconcile with the saved tracker." : session.directory ? "Viewing " + session.directory.name + ". Save changes downloads a handoff for your agent. Use the local helper for direct saves." : session.sourceMode==="snapshot" ? "Showing your saved jobs. Save changes downloads a handoff for your agent. Use the local helper for direct saves." : session.state ? "Copy mode. Save changes downloads a handoff for your agent; the saved tracker stays unchanged. Use the local helper for direct saves." : "Open your Job Hunt folder to view and save your roles.";
 }
 
 function showRequestError(error) {
@@ -90,7 +92,7 @@ async function openWorkspace() {
   if ((drafts.size || session.pendingCopy) && !window.confirm("You have pending changes. Keep the current folder open unless you have saved them. Open another file anyway?")) return;
   try {
     if (typeof window.showDirectoryPicker === "function") {
-      const directory = await window.showDirectoryPicker({mode:"readwrite"});
+      const directory = await window.showDirectoryPicker({mode:"read"});
       await session.openDirectory(directory);
     } else { document.querySelector("#choose-file").click(); return; }
     drafts.clear(); selected=null; conflict=false;
@@ -108,7 +110,7 @@ async function load() {
     conflict=false; updateConnection(); fillFilters();
     displayNotice(drafts.size ? "Latest data opened. Review your draft before saving." : "Latest saved data opened.");
   } catch(error) { showRequestError(error); }
-  finally { busy=false; render(); }
+  finally { busy=false; updateConnection(); render(); }
 }
 
 function canRefresh() {
@@ -118,14 +120,14 @@ function canRefresh() {
 async function refreshInBackground() {
   if (!canRefresh() || refreshing) return;
   refreshing=true;
-  const sourceHandle=session.handle, sourceDirectory=session.directory;
+  const sourceHandle=session.handle, sourceDirectory=session.directory, sourceState=state, sourceSavedState=session.state, sourceBaseline=session.baseline;
   try {
-    const raw=await (await session.handle.getFile()).text();
+    const raw=await (await sourceHandle.getFile()).text();
     const parsed=JobHuntFiles.validate(JSON.parse(raw));
-    if(parsed.workspaceId!==state.workspaceId)throw new Error("Saved workspace identity changed. Reconnect the folder intentionally.");
+    if(parsed.workspaceId!==sourceState.workspaceId)throw new Error("Saved workspace identity changed. Reconnect the folder intentionally.");
     const latest=await JobHuntFiles.project(parsed,sourceDirectory);
-    if(!canRefresh() || session.handle!==sourceHandle || latest.viewFingerprint===state.viewFingerprint)return;
-    session.state=parsed;session.baseline=raw;state=latest;fillFilters();render();
+    if(!canRefresh() || state!==sourceState || session.state!==sourceSavedState || session.baseline!==sourceBaseline || session.handle!==sourceHandle || session.directory!==sourceDirectory || latest.viewFingerprint===state.viewFingerprint)return;
+    session.state=parsed;session.baseline=raw;session.view=latest;state=latest;fillFilters();render();
   } catch(error) { displayNotice("Could not refresh the saved files. Your current view is preserved; reconnect the folder to retry.",{error:true}); }
   finally {refreshing=false;}
 }
@@ -143,12 +145,6 @@ async function mutate(action, payload, afterSave) {
   busy=true;render();
   try {
     if(session.remote){const saved=await session.mutate(action,payload,state.revision);state=session.view;afterSave();updateConnection();return;}
-    if(!session.directory && typeof window.showDirectoryPicker==="function"){
-      const directory=await window.showDirectoryPicker({mode:"readwrite"});
-      const connection=await session.connectDirectory(directory);
-      if(connection.changed)throw new Error("The saved tracker changed. Refresh and review your draft before saving.");
-      state=session.view;updateConnection();
-    }
     const next=action==="reorder" ? JobHuntFiles.reorder(session.state,payload.id,payload.beforeId,state.revision) : JobHuntFiles.patch(session.state,payload.id,{revision:state.revision,...payload.changes});
     const saved=await session.save(next);
     state=await JobHuntFiles.project(next,session.directory);
@@ -188,7 +184,12 @@ function fillFilters() {
   resets("stage", Object.entries(stages));
   resets("lane", distinct("lane"));
   resets("roleType", distinct("roleType"));
-  resets("payCurrency", distinct("payCurrency"));
+  const comparable=state.roles.filter(role=>annualBounds(role));
+  resets("payCurrency", [...new Set(comparable.map(role=>role.payCurrency))].sort().map(value=>[value,value]));
+  for(const name of ["payCurrency","payMin","payMax"])filterControl(name).disabled=!comparable.length;
+  document.querySelector('#sort option[value="pay"]').disabled=!comparable.length;
+  if(!comparable.length && sortControl.value==="pay")sortControl.value="priority";
+  document.querySelector("#pay-coverage").textContent=comparable.length+" of "+state.roles.length+" roles have comparable annual base pay. "+(comparable.length?"Choose a currency; hourly, OTE and unknown terms are excluded.":"Ask your agent to confirm currency, pay period and base pay before comparing.");
   resets("arrangement", arrangementLabels.map(label => [label, label]));
 }
 
@@ -281,7 +282,7 @@ function passVisibility() {
 
 function matches(role, active) {
   if (!passVisibility() && role.interest === "pass") return false;
-  if (active.interest && active.interest !== role.interest) return false;
+  if (active.interest && active.interest !== (role.interest || "unmarked")) return false;
   if (active.lane && active.lane !== role.lane) return false;
   if (active.roleType && active.roleType !== role.roleType) return false;
   if (active.stage && active.stage !== stageOf(role)) return false;
@@ -298,7 +299,7 @@ function matches(role, active) {
   if (!inDateRange(role.foundDate, active.foundFrom, active.foundTo)) return false;
   if (!inDateRange(role.deadline, active.deadlineFrom, active.deadlineTo)) return false;
   if (active.payCurrency && role.payCurrency !== active.payCurrency) return false;
-  if (active.payMin || active.payMax) {
+  if (active.payCurrency || active.payMin || active.payMax) {
     if (!active.payCurrency) return false;
     const bounds = annualBounds(role);
     if (!bounds || (active.payMin && bounds[1] < Number(active.payMin)) || (active.payMax && bounds[0] > Number(active.payMax))) return false;
@@ -320,9 +321,9 @@ function sorted(roles) {
     priority: comparePriority,
     found: (a, b) => day(b.foundDate).localeCompare(day(a.foundDate)),
     deadline: (a, b) => (day(a.deadline) || "9999").localeCompare(day(b.deadline) || "9999"),
-    pay: (a, b) => (a.payCurrency || 'ZZZ').localeCompare(b.payCurrency || 'ZZZ') || ((annualBounds(b)?.[1] ?? -Infinity) - (annualBounds(a)?.[1] ?? -Infinity)),
+    pay: (a, b) => Number(!annualBounds(a))-Number(!annualBounds(b)) || (a.payCurrency || 'ZZZ').localeCompare(b.payCurrency || 'ZZZ') || ((annualBounds(b)?.[1] ?? -Infinity) - (annualBounds(a)?.[1] ?? -Infinity)),
     company: (a, b) => a.company.localeCompare(b.company) || a.title.localeCompare(b.title),
-    interest: (a, b) => byInterest.indexOf(a.interest) - byInterest.indexOf(b.interest),
+    interest: (a, b) => byInterest.indexOf(a.interest || "unmarked") - byInterest.indexOf(b.interest || "unmarked"),
     stage: (a, b) => byStage.indexOf(stageOf(a)) - byStage.indexOf(stageOf(b)),
   };
   const compare = comparators[sortControl.value];
@@ -341,6 +342,7 @@ function filterProblem(active) {
     filterControl(to).setAttribute("aria-invalid", String(invalid));
     if (invalid && !message) message = problem;
   }
+  if(!message && (active.payMin || active.payMax) && !active.payCurrency)message="Choose a currency before filtering annual base pay.";
   return message;
 }
 
@@ -362,12 +364,12 @@ function updateQueue(useVisibleSelection = false) {
 
   const stillListed = visible.some(role => role.id === selected);
   const exists = state.roles.some(role => role.id === selected);
-  if (!exists || (useVisibleSelection && !stillListed && !drafts.has(selected))) selected = visible[0]?.id ?? null;
+  if (!exists || (!stillListed && !drafts.has(selected))) selected = visible[0]?.id ?? null;
   const scrollTop = rows.closest(".table-wrap").scrollTop;
   rows.replaceChildren(...visible.map(renderRow));
   rows.closest(".table-wrap").scrollTop = scrollTop;
   const empty = document.querySelector("#queue-empty");
-  empty.textContent = problem || "No roles match. Clear or adjust your filters.";
+  empty.textContent = problem || (!state.roles.length ? "No jobs yet. Ask your agent to run your first search." : "No roles match. Clear or adjust your filters.");
   empty.hidden = !!visible.length;
 }
 
@@ -602,12 +604,12 @@ function renderEditor(role) {
   status.setAttribute("role", "status");
   const reset = button("Reset draft", "small-button", () => {
     drafts.delete(role.id);
-    renderDetails();
+    render();
     details.querySelector('select[name="interest"]')?.focus();
   });
   const updateActions = () => {
     const changed = drafts.has(role.id);
-    save.disabled = !changed || busy || conflict;
+    save.disabled = !changed || busy || conflict || !!session.pendingCopy;
     reset.hidden = !changed || busy;
     status.textContent = changed ? "Unsaved changes" : "";
   };
@@ -616,7 +618,7 @@ function renderEditor(role) {
   form.append(fields, footer);
 
   for (const control of form.elements) {
-    if (control.name) control.disabled = busy;
+    if (control.name) control.disabled = busy || !!session.pendingCopy;
   }
   form.addEventListener("input", event => {
     const { name, value } = event.target;
@@ -625,6 +627,14 @@ function renderEditor(role) {
     else draft[name] = value;
     if (Object.keys(draft).length) drafts.set(role.id, draft);
     else drafts.delete(role.id);
+    if (name === "interest") {
+      const rowInterest = rows.querySelector('[data-role-id="' + role.id + '"] .row-interest');
+      if (rowInterest) {
+        rowInterest.value = value;
+        rowInterest.dataset.tone = value;
+        rowInterest.title = draft.interest !== undefined ? "Unsaved interest — review before saving" : "Change interest";
+      }
+    }
     updateActions();
   });
 
@@ -805,7 +815,8 @@ rows.addEventListener("drop", event => {
 rows.addEventListener("dragend", clearDrop);
 
 function appliedRole(role) {
-  return Boolean(role.application?.submittedAt) || interviewedRole(role) || ["applied", "offer", "rejected"].includes(stageOf(role));
+  return Boolean(role.application?.submittedAt) || interviewedRole(role) || ["applied", "offer", "rejected"].includes(stageOf(role)) ||
+    (role.submissions || []).some(record => ["candidate_report", "observed_confirmation"].includes(record.evidence?.kind));
 }
 
 function interviewedRole(role) {
@@ -887,7 +898,7 @@ function renderFamilies(families, roles, applications) {
   const list = element("ul", undefined, "family-list");
   for (const family of families) {
     const familyApplications = applications.filter(role =>
-      role.resumeVersions?.some(version => version.id === role.application?.resumeVersionId && version.family === family.id));
+      role.resumeVersions?.some(version => version.id === role.application?.resumeVersionId && version.family === family.id && JobHuntFiles.submittedVersion(role, version)));
     const interviewCount = familyApplications.filter(interviewedRole).length;
     const item = element("li");
     const title = element("div", undefined, "family-top");
@@ -916,8 +927,12 @@ function renderRecent(roles) {
   for (const role of recent) {
     const entry = element("li");
     const link = button(role.company + " · " + role.title, "", () => {
+      const sort = sortControl.value;
+      filters.reset();
+      sortControl.value = sort;
       if (role.interest === "pass") showPass.checked = true;
       activeView("roles");
+      render();
       selectRole(role.id, true);
       if (!matchMedia("(max-width: 900px)").matches) details.querySelector("h3")?.focus();
     });
@@ -943,7 +958,7 @@ function renderAnalytics() {
   const laneCounts = [...countBy(roles, role => role.lane || "Unspecified")].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const salaryCounts = countBy(roles, salaryBand);
   const arrangementCounts = countBy(roles, arrangement);
-  const lane = analysisSection("Roles by lane");
+  const lane = analysisSection("Roles by job group");
   lane.append(barChart(laneCounts));
   const pay = analysisSection("Posted annual pay");
   pay.append(element("p", "Groups use the low end of the posted range.", "muted"), barChart([...salaryCounts].sort()));
@@ -1006,7 +1021,7 @@ document.querySelector("#open-file-copy").addEventListener("click",()=>{
 document.querySelector("#download-pending").addEventListener("click",()=>{if(session.pendingCopy)downloadCopy(session.pendingCopy.text);});
 document.querySelector("#clear-pending").addEventListener("click",async()=>{
   if(!session.pendingCopy || !window.confirm("Clear the pending handoff? Do this only after your agent has reconciled it, or if you want to discard those exported edits."))return;
-  session.pendingCopy=null;drafts.clear();state=session.view;conflict=false;updateConnection();fillFilters();render();displayNotice("Reopen or refresh the saved tracker to see the agent's reconciled changes.");
+  session.pendingCopy=null;state=session.view;conflict=false;updateConnection();fillFilters();render();displayNotice("Reopen or refresh the saved tracker to see the agent's reconciled changes.");
 });
 document.querySelector("#choose-file").addEventListener("change",async event=>{
   const file=event.target.files[0];if(!file)return;

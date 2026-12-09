@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
   <title>Job Hunt Tracker</title>
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
   <script id="job-hunt-host" type="application/json"></script>
   <script id="job-hunt-data" type="application/json"></script>
@@ -21,6 +22,10 @@
         <button type="button" data-view="roles" aria-current="page" aria-controls="roles-view">Roles</button>
         <button type="button" data-view="analytics" aria-controls="analytics-view">Analytics</button>
       </nav>
+      <button id="theme-mode" class="theme-toggle" type="button" data-mode="dark" aria-label="Switch to light mode" title="Switch to light mode">
+        <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.1A8.8 8.8 0 0 1 9.9 3.5a8.8 8.8 0 1 0 10.6 10.6Z"></path></svg>
+      </button>
     </div>
   </header>
 
@@ -40,6 +45,7 @@
         <div>
           <h2>Role queue</h2>
           <p id="queue-count" class="muted" aria-live="polite">Open your Job Hunt folder to get started.</p>
+          <p id="save-hint" class="muted"></p>
         </div>
         <label class="check-control"><input id="show-pass" type="checkbox"> <span id="show-pass-label">Show passed roles</span></label>
       </div>
@@ -57,7 +63,7 @@
               <option value="priority">Priority</option>
               <option value="found">Recently found</option>
               <option value="deadline">Deadline</option>
-              <option value="pay">Highest posted pay</option>
+              <option value="pay">Annual base pay (by currency)</option>
               <option value="company">Company A to Z</option>
               <option value="interest">Interest</option>
               <option value="stage">Application stage</option>
@@ -67,7 +73,7 @@
         <div id="advanced-filters" class="advanced-filters" hidden>
           <div class="filter-grid">
             <label>Interest<select name="interest"><option value="">Any interest</option></select></label>
-            <label>Lane<select name="lane"><option value="">Any lane</option></select></label>
+            <label>Job group<select name="lane"><option value="">Any group</option></select></label>
             <label>Role type<select name="roleType"><option value="">Any role type</option></select></label>
             <label>Application stage<select name="stage"><option value="">Any stage</option></select></label>
             <label>Work arrangement<select name="arrangement"><option value="">Any arrangement</option></select></label>
@@ -84,7 +90,7 @@
             </select></label>
             <fieldset class="range-field">
               <legend>Annual base pay</legend>
-              <label>Currency<select name="payCurrency"><option value="">Select currency for pay comparisons</option></select></label>
+              <label>Currency<select name="payCurrency"><option value="">Choose currency</option></select></label>
               <div class="range-inputs">
                 <input name="payMin" type="number" min="0" step="any" placeholder="Minimum" aria-label="Minimum annual pay">
                 <input name="payMax" type="number" min="0" step="any" placeholder="Maximum" aria-label="Maximum annual pay">
@@ -105,6 +111,7 @@
               </div>
             </fieldset>
           </div>
+          <p id="pay-coverage" class="pay-coverage" role="status"></p>
           <div class="filter-actions">
             <p class="muted">Pay matches overlapping annual ranges. Office-day limits use the most days listed.</p>
             <button id="clear-filters" type="button" class="small-button">Clear filters</button>
@@ -113,7 +120,7 @@
       </form>
       <div class="split" id="role-split">
         <section class="queue" aria-label="Matching roles">
-          <div class="table-wrap">
+          <div class="table-wrap" role="region" aria-label="Job list columns" aria-describedby="table-scroll-hint" tabindex="0">
             <table>
               <colgroup><col class="role-column"><col class="interest-column"><col class="stage-column"><col class="pay-column"><col class="date-column"></colgroup>
               <thead>
@@ -122,6 +129,7 @@
               <tbody id="role-rows"></tbody>
             </table>
           </div>
+          <p id="table-scroll-hint" class="table-scroll-hint muted">Scroll sideways for stage, pay and deadlines.</p>
           <div id="queue-empty" class="empty" hidden></div>
         </section>
         <aside id="details" class="details" aria-label="Role details"></aside>

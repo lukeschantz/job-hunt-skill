@@ -6,7 +6,7 @@ Use UTF-8 JSON. Retain unknown fields and existing history. Read actual current 
 
 | Path | Contents |
 | --- | --- |
-| `index.html`, `styles.css`, `storage.js`, `app.js` | Tracker assets copied from the installed skill |
+| `index.html`, `styles.css`, `storage.js`, `host.js`, `app.js`, `theme.js` | Tracker assets copied from the installed skill for the optional standalone fallback |
 | `tracker.json` | Shared roles, tracking, documents, reviews, source health and run history |
 | `candidate/profile.json` | Reviewed career facts, source registry and correction history |
 | `candidate/career-record.md` | Readable reviewed career record, reconciled with JSON |

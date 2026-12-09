@@ -33,3 +33,8 @@ skills/job-hunt/assets/tracker/host.js
 skills/job-hunt/scripts/tracker-server.cjs
 tests/helper/handler.test.cjs
 tests/ui/presentation.test.cjs
+tests/ui/interaction.test.cjs
+tests/ui/theme.test.cjs
+tests/helper/backend-audit.test.cjs
+skills/job-hunt/assets/tracker/theme.js
+tests/ui/contrast.test.cjs

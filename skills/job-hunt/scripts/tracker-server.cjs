@@ -5,7 +5,7 @@ globalThis.crypto ||= crypto.webcrypto;
 const Files=require('../assets/tracker/storage.js');
 const ASSETS=path.resolve(__dirname,'../assets/tracker');
 const TYPES={'.md':'text/plain; charset=utf-8','.txt':'text/plain; charset=utf-8','.html':'text/plain; charset=utf-8','.htm':'text/plain; charset=utf-8','.pdf':'application/pdf','.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','.doc':'application/msword','.rtf':'application/rtf','.odt':'application/vnd.oasis.opendocument.text'};
-const assets={'/styles.css':'text/css','/storage.js':'text/javascript','/host.js':'text/javascript','/app.js':'text/javascript'};
+const assets={'/styles.css':'text/css','/storage.js':'text/javascript','/host.js':'text/javascript','/app.js':'text/javascript','/theme.js':'text/javascript'};
 const error=(status,message)=>Object.assign(new Error(message),{status});
 const digest=value=>crypto.createHash('sha256').update(value).digest('hex');
 const encode=value=>JSON.stringify(value).replace(/[<>&]/g,c=>({'<':'\\u003c','>':'\\u003e','&':'\\u0026'}[c]));

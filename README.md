@@ -12,17 +12,19 @@ The agent walks through your current resume, the work you want, compensation and
 
 After you approve access to that folder, the agent starts the local tracker helper and gives you a link. Open it and use the tracker normally. **Save changes** writes directly to your private JSON files, which the agent can read. Reopening the link reads your current saved records. Save your edits before asking the agent to update the search; refresh afterward.
 
-The helper runs on your computer and is accessible only through loopback. Setup checks the available runtime and asks before installing anything missing. The agent handles startup and technical commands. Ask it to reopen the tracker or stop the helper when needed.
+The direct-saving tracker needs an agent that can read and write your Job Hunt folder and a browser that can reach the helper on the same computer. The helper accepts connections only from that computer. Setup checks this access and the available runtime, and asks before installing anything missing. If a remote or restricted environment cannot provide that access, the agent explains what remains pending and guides you through available alternatives. The agent handles startup and technical commands. Ask it to reopen the tracker or stop the helper when needed.
 
 ## Use it your way
 
 - **Talk to your agent:** change targets, discover specialist sites, refresh stale roles and pending leads, or prepare a selected application.
-- **Use the tracker:** filter/sort jobs, change interest directly in each row, reorder priorities, write notes, record outcomes and view progress. Row interest changes save immediately; other edits use **Save changes**.
+- **Use the tracker:** filter/sort jobs, change interest directly in each row, reorder priorities, write notes, record outcomes and view progress. In the helper-backed tracker, row interest changes save immediately; other edits use **Save changes**. The optional standalone view exports changes for your agent to reconcile with the saved files.
 - **Review one role:** open posting, resume and cover letter together. Copy preparation context for a focused conversation; native project/chat creation follows the host's actual capabilities.
 - **Prepare applications:** the agent maps requirements to confirmed facts, creates tailored documents and exports, and presents exact versions for human review. Autofill uses the host's available browser tools and stops before submission unless specifically authorized.
 - **Choose a schedule:** the agent uses supported host scheduling after you choose timing, timezone and effort. Actual setup and run coverage are recorded.
 
-Your private folder holds candidate records, search preferences, jobs, documents and backups. The reusable package contains the skill, local helper, public source catalog and tracker assets. Personal data stays in the private folder.
+The tracker starts in dark mode. Use the sun/moon button to switch appearance; your browser remembers the choice for that tracker address.
+
+Your private folder holds candidate records, search preferences, jobs, documents and backups, separately from the reusable package. The package contains the skill, local helper, public source catalog and tracker assets. Your agent host processes material you supply under its own settings; storing files locally does not mean that processing is offline.
 
 ## Review and sharing
 

@@ -6,11 +6,15 @@ Use the host's existing file tools. Keep each person's workspace separate from t
 
 Create the private folder and copy empty JSON templates to the schema-defined destinations. Assign one stable workspace ID and the chosen name/path in tracker.json. Create candidate/originals, search, jobs, runs and backups as needed. Never replace an initialized workspace with templates.
 
-Prepare the current profile, preferences, source strategy and tracker, then ask the person to approve starting the local helper for this exact folder. Explain that it reads the tracker/current profile/recorded job documents, writes tracker.json/backups and its lock/temp files, and listens only on this computer. Routine edits use that grant; do not request a new approval per checkbox or note.
+Confirm that the agent can read/write the chosen folder and that the person's browser can reach the helper's loopback address in the same execution environment. Do not assume a remotely running agent shares the person's computer or browser access. If access is unavailable, explain the limitation and keep tracker setup guided/pending; preserve prepared files and offer the supported standalone fallback when usable.
+
+Prepare the current profile, preferences, source strategy and tracker, then ask the person to approve starting the local helper for this exact folder. Explain that it reads the tracker/current profile/recorded job documents, writes tracker.json/backups and its lock/temp files, and listens only on the computer running it. Routine edits use that grant; do not request a new approval per checkbox or note.
 
 Check Node.js 20+ through available host tools. If absent, ask before installing/providing a runtime; never send the nontechnical person a command list as setup. The packaged entrypoint is `scripts/tracker-server.cjs` with `--workspace` set to the approved absolute private folder and optional `--port 0` for a free port. After approval, the agent starts it, retains the process/session and opens the actual printed loopback URL. Do not stop another service to claim a fixed port. Do not expose the helper on a public interface or add automatic startup without separate authorization.
 
-Use the localhost tracker link for normal editing. It reads saved JSON immediately and saves changes directly. Stop only this helper's identified process when requested. If it is not running later, obtain/preserve the person's authorized scope and reopen it through supported host actions. An optional standalone HTML snapshot is a view/folder-access fallback; it is not the normal helper-backed link.
+Use the localhost tracker link for normal editing. Verify actual browser access and a saved edit/readback before calling setup ready. It reads saved JSON immediately and saves changes directly. Stop only this helper's identified process when requested. If it is not running later, obtain/preserve the person's authorized scope and reopen it through supported host actions.
+
+The optional standalone tracker can view a folder, file or saved snapshot. Its browser edits export a structured pending change handoff for agent reconciliation; they never directly replace tracker.json or open a folder picker at save time. Explain that the saved files remain unchanged until reconciliation. Use the coordinated agent write turn below to merge exact before/after fields with current JSON, preserve newer conflicts and verify the result before clearing the pending handoff.
 
 ## Agent write turn
 
@@ -28,4 +32,4 @@ Paths are relative to the private folder. Keep working drafts under jobs/<id>/wo
 
 Current approval requires matching exact candidate-profile bytes, effective posting terms, answers, document IDs and file bytes. Explicit reviewNeeded remains until a renewed review clears it. Without sufficient evidence or access, leave the packet pending. See Applications.
 
-If the person supplies an older downloaded handoff, reconcile its exact before/after personal fields against the latest JSON. Preserve newer conflicting fields and ask about specific conflicts rather than overwriting the whole tracker.
+For any downloaded handoff, reconcile its exact before/after personal fields against the latest JSON using the cooperative lock and agent write turn above. Preserve newer conflicting fields and ask about specific conflicts rather than overwriting the whole tracker.

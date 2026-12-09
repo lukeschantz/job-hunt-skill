@@ -1,71 +1,63 @@
 # Verification
 
-Private sharing build, December 9, 2026. The helper-backed flow is qualified below for the tested macOS/Codex environment; historical file-access checks and other platform limits remain explicit.
+December 9, 2026. The normal tracker is qualified here in the macOS Codex in-app browser with the packaged loopback helper. Native Claude execution and the recipient's own browser/host still require their own smoke checks. This record separates automated checks, actual browser journeys and remaining limits.
 
-## Shared-file checks
+## Automated checks
 
-The browser-executable checks in `tests/browser/index.html` cover JSON validation, preserved unknown/personal fields, stale revisions, safe document paths, explicit outcome reports, submitted-version boundaries, reordering, shared-file saves, external edits, failed writes, file-copy status, invalid JSON and current-review fingerprints.
+All **106 checks pass**:
 
-The initial protocol run failed because file storage was not implemented. After implementation, 46/46 checks pass under the available JavaScript test engine. File-handle test doubles exercise the IO boundary; this is not evidence of real browser permission or operating-system persistence behavior. Actual end-to-end checks remain separate below.
+| Suite | Checks | What it exercises |
+| --- | ---: | --- |
+| Helper handler/client | 13 | Actual temporary-file saves, backups, stale/concurrent writes, retry, origin/token/path boundaries |
+| Backend regressions | 8 | Exact document provenance, ODT review, identifiable versions, safe standalone handoffs and reconciliation |
+| UI interactions | 24 | Actual application handlers with DOM/file boundaries doubled: filters, sorts, drafts, selection, analytics, refresh races and connection status |
+| Row presentation | 7 | Source pay, compatible units, deadline text/date/year and explicit unknowns |
+| Appearance | 6 | Dark default, sun/moon toggle, remembered choice, storage failure and cross-tab updates |
+| Palette contrast | 2 | Text/state-label contrast of at least 4.5:1 and control boundaries of at least 3:1 in both palettes |
+| Shared-file protocol | 46 | Validation, personal-field preservation, safe paths, review fingerprints, outcome evidence, snapshots and pending handoffs |
 
-## Browser and host qualification
+The protocol checks run under the available JavaScript engine using file-handle doubles. They do not establish recipient-browser permission behavior. Tests are in `tests/helper/`, `tests/ui/` and `tests/browser/`. Contrast targets follow [WCAG contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html); these targeted checks are not a claim of complete accessibility conformance.
 
-- The automated browser in this development session blocks local file URLs. Direct local opening, browser folder permission, real save/reopen, document opening and handoff-download interaction require a manual recipient-browser walkthrough. They are not claimed as verified here.
-- The tracker uses relative HTML/CSS/JavaScript assets and browser file access. Folder connection is the preferred experience. A fallback download is a structured change handoff pending agent reconciliation; it never claims the original was saved. Reopening the unchanged original retains the pending handoff.
-- Actual Codex/Claude Code chat/project creation, exports, autofill and scheduling depend on the recipient's permitted host tools. No real job application, outreach, account or recurring task was created for package testing.
-- Browser/OS combinations and embedded HTML panels require their own actual walkthrough. A successful protocol test is not a compatibility guarantee.
+A fresh independent review found additional refresh, provenance, history and state-consistency failures after the original suites passed. Regression cases failed before their corrections and pass afterward. Standalone folder edits now produce structured handoffs; only the helper performs coordinated direct writes.
 
-## Acceptance walkthrough
+## Actual browser acceptance
 
-Use a separate fictional folder and the installed skill alone:
+These journeys ran through the real tracker in a separate synthetic workspace, with actual saved files independently read back:
 
-1. Ask the agent to set up a fictional candidate, preserving coursework without claiming a degree, unknown compensation/authorization and two source choices.
-2. Open index.html, connect that folder, save a note/interest change, close/reopen and confirm the agent reads the same values.
-3. Have the agent add a fictional role and change its deadline. Refresh and confirm personal fields remain intact.
-4. Cause an external JSON edit while a browser draft is pending. Confirm stale save is refused and the draft survives refresh.
-5. Prepare exact resume/cover-letter exports, review and open both detail links. Edit a file/profile/deadline and confirm it needs review again.
-6. Mark Applied only as an explicit fictional report. Confirm versions remain unknown until the agent records exact immutable copies.
-7. Exercise file-copy mode: a change handoff downloads and the original stays unchanged. Reopening the unchanged original retains the pending handoff. Have the agent reconcile exact before/after fields with newer saved state, then reopen and verify the merged result.
-8. Verify unavailable native actions remain guided/pending, and keep Submit untouched in a controlled application fixture.
+| Area | Observed result |
+| --- | --- |
+| Search and filters | Search, no matches, clear/reset, interest, job group, role type, stage, arrangement, location, office days, currency/pay and date ranges passed |
+| Sorting | All seven modes passed; annual base pay is grouped by currency, and incompatible/unknown terms are excluded from comparisons |
+| Editing | Notes, interest, outcome dates, source and stages survived save/reload; list interest saves only that field; detail-form changes require Save changes |
+| Drafts and selection | List/editor interest stay synchronized; reset restores both; passing a selected role advances to a visible role unless a draft needs preservation |
+| Conflicts | Two tabs produced a rejected stale save; refresh retained the draft and the newer saved interest; explicit reconciliation persisted both |
+| Priority | Move controls saved order, survived reload and restored the original order |
+| Analytics | Counts matched the fixture; shortcuts revealed jobs hidden by filters/pass state; a withdrawn unknown-date application retained its historical submission count |
+| Failure and recovery | Offline refresh showed disconnected status and retained data/drafts; failed save left the JSON unchanged; helper restart plus reopening restored saved data |
+| Appearance and layout | Dark default and sun/moon control, keyboard activation, remembered choice, 375/768/1280-pixel layouts, visible focus and keyboard horizontal table scrolling passed; both palettes were visually inspected |
+| Empty state | No fake records appeared; empty tracker and analytics loaded, with explicit first-search guidance |
+| Application preparation | Copy-preparation UI confirmed a handoff; a controlled local form accepted known fictional fields and the exact fixture attachment, while unknown authorization and human review remained unanswered; Submit was untouched |
+| Large list | 1,000 roles rendered, searched and sorted in the actual browser |
 
-The reusable package must contain only its listed assets. Candidate profiles, originals, private tracker files, queries and actual chat links belong in separate private folders. Examples are fictional. Review the exact package list and file contents before sharing; choose a distribution license separately.
+The measured 1,000-role navigation-to-ready interval was **945 ms**; the agent-driven search plus observation took **402 ms**. These include browser-tool overhead and describe one local sample, not a service-level guarantee. API/filesystem performance is separate. The earlier three-persona API benchmark verified persistence at 10/100/1,000 records and handled 90/90 expected conflict pairs without unexpected failures.
 
-## Independent acceptance and review
+Actual PDF exports from the earlier synthetic journeys were rendered and inspected. The tracker serves only registered documents inside the approved folder; inspection and submitted-version claims require exact kind, ID, path, hash and evidence. An explicit Applied report preserves unknown submission dates and versions rather than inferring the current draft.
 
-A fresh consumer used the skill/references/templates alone to create a fictional search and refresh a deadline while preserving interest, note, rank and an unknown extension. It prepared a complete role handoff and kept absent review/native actions pending. No implementation reads or browser save were needed for that file-workflow exercise.
+This is engineering acceptance and a visual/keyboard design pass. It is not an independent nontechnical-human usability study.
 
-Independent review exposed save-mode, pending-handoff, connection-validation, review-flag/hash/label and submission-evidence issues. Regression checks failed before fixes and pass afterward. Exact asset/link checks cover the listed review package. This supplements the protocol checks without qualifying the untested real browser permission flow.
+## Remaining qualification limits
 
-The opening snapshot is populated from the actual saved workspace records. Startup and first-save checks cover snapshot loading, folder identity, newer on-disk data, safe embedded JSON and updating the HTML snapshot after saving. Actual browser display/permission confirmation remains a user walkthrough.
+- **Tracker document opening:** link presence and exact served bytes are checked. The automated browser blocked opening the document target; a normal recipient-browser click through Resume and Cover letter remains a manual check.
+- **Native Claude:** portable skill layout and shared instructions are checked. The local native launcher is unavailable, so native execution was not qualified or repaired.
+- **Host actions:** real per-job chats/projects, scheduled execution, real employer form behavior, accounts and final applications depend on the host's permitted tools. The controlled fixture does not qualify every employer site. No real application, outreach, account or recurring task was created.
+- **Standalone browser fallback:** it can view folders/files/snapshots and export pending changes for agent reconciliation. It never directly replaces the shared JSON. Native folder permission and downloaded-handoff interaction still require recipient-browser checks; all six tracker assets listed in the schema are needed.
+- **Appearance and accessibility:** preferences persist for the same browser/helper address when browser storage is available. Storage failure still allows toggling for the current page. Native browser zoom, screen-reader use, other operating systems and other embedded browsers are not fully qualified.
+- **Incomplete imported compensation:** source wording remains visible. Comparisons require confirmed currency, period and base-pay metadata; controls explain missing coverage rather than implying a working comparison.
 
-## Local helper
+## Recipient smoke check
 
-The helper request handler and browser host client are tested against real temporary files without starting a network listener. Checks cover direct saves, backups, preserved notes, stale content/revisions, concurrent edits, token/host/origin guards and document path isolation. Starting the actual helper for the person's private folder requires permission. The approved live browser save and agent readback are recorded below.
+Ask the installed skill to prepare the person's private folder, verify shared filesystem/browser access, and request permission for the helper. Open the actual printed link, save a note and interest, reload, and have the agent read the same JSON values. Open Resume and Cover letter, inspect the exact files, and verify any intended host integration before enabling it. Unavailable actions remain guided/pending.
 
-All 13 local-helper handler/client checks pass against actual temporary files without a network listener, alongside the 46 existing protocol checks. Additional cases cover a concurrent edit during file flush, verified orphan-lock recovery, the configured bound origin and failed-startup retry status. These pre-start checks were followed by the approved live verification below.
+## Package checks
 
-## Live helper verification
-
-On December 9, 2026, after explicit permission, the helper started on loopback for an actual private job-search workspace. The Codex in-app browser displayed the saved roles and connected status. A temporary note on a real role was saved through the UI and read directly from tracker.json by the agent. Reloading preserved it. A second UI save removed the temporary note; direct file readback confirmed restoration, backups and unchanged personal marks. Both saves completed without file-picker dialogs. The workspace data remains outside this package.
-
-This qualifies the approved helper-backed browser/save/readback flow in this macOS/Codex environment. Other hosts/platforms, native scheduling and application submission remain separately qualified.
-
-## Synthetic customer audit and schema clarification
-
-Three parallel consumer simulations used fresh isolated installations and ten fictional roles each: UK program operations, Colorado skilled trades and Canadian product design. Parent browser checks verified note/interest saves, reload and priority changes in all three trackers. A two-tab conflict check rejected the stale write and retained the unsaved draft through refresh. PDF exports were rendered and inspected; tracker attachment opening was blocked by the automated browser's security policy and remains unqualified.
-
-API/file benchmarks covered 10, 100 and 1,000 records per persona. All 90 expected conflicting-write pairs were handled, persistence was verified for all nine datasets, and no unexpected benchmark failures occurred. These measurements do not qualify large-list browser rendering, real job-site throughput or human usability. Native Claude execution was unavailable; its isolated skill-folder layout was checked only. No real applications or recurring tasks were created.
-
-Two reference ambiguities exposed by the simulations are clarified in [the shared schema](../skills/job-hunt/references/schema.md): `materials` is an array of file-reference objects, while submission `documents` is an object keyed by document kind and is `{}` when copies are unknown. Complete JSON examples preserve unknown dates, answers and versions. Both examples were parsed and accepted together by the actual helper against temporary files.
-
-For this documentation update, all 13 helper checks and 46 protocol checks pass, and skill validation and package-link checks pass. Archive rebuilding checks the explicit package list, hashes every included file, scans for private data and keeps candidate templates empty. The package contains no customer-audit workspaces or personal records. Actual recipient-browser attachment opening and native Claude execution remain separate checks.
-
-## Inline interest editing
-
-Each role row now has an interest dropdown that saves only that field through the existing save protocol. A helper-backed browser check in a separate fictional workspace verified same-role and other-role saves, immediate JSON readback, reload persistence and preservation of an unsaved note without silently saving it. A two-tab stale-edit check retained both the interest draft and unsaved note through conflict/refresh; explicit reconciliation saved them. Selecting Pass hid the role, and Show passed restored its row with the saved value. The dropdown appearance was also visually checked. No real candidate tracking fields were changed for these checks.
-
-## Posted pay and deadlines
-
-The role list displays the saved posted-pay wording even when normalized compensation fields are incomplete. Annual filtering and numeric comparisons still require explicit compatible units. Deadline cells show saved wording, including time details, or the full recorded date with its year; missing details read Unknown. Pay and deadline cells wrap, and narrow panels stack the list and details to keep the values readable.
-
-Seven renderer regression checks in `tests/ui/presentation.test.cjs` cover incomplete compensation metadata, hourly/OTE/uncertain source wording, numeric annual fallback, deadline wording/date/year, explicit unknowns and the annual-filter boundary. The missing-display cases failed before the fix and pass afterward. A live browser check verified populated pay cells and all recorded deadline values without changing candidate records.
+The release archive is rebuilt from the explicit package list, compared against committed file hashes and verified from a fresh extraction. Candidate templates stay empty. Privacy checks exclude personal records, machine paths, private chat links and audit workspaces. A checked archive does not remove the recipient/host limits above.

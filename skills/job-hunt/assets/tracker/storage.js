@@ -51,13 +51,14 @@
     if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value)) || new Date(value+"T00:00:00Z").toISOString().slice(0,10) !== value) fail("Use a valid calendar date.");
     return value;
   }
-  function submittedVersion(role,version) {
-    if(!version || version.status!=="submitted" || !/^[a-f0-9]{64}$/.test(version.hash || "") || !safePath(version.path))return false;
+  function submittedDocument(role,version,kind) {
+    if(!version || !["resume","cover_letter","attachment"].includes(kind) || version.kind!==kind || typeof version.id!=="string" || !version.id || version.status!=="submitted" || !/^[a-f0-9]{64}$/.test(version.hash || "") || !safePath(version.path))return false;
     return (role.submissions||[]).some(record=>{
-      const doc=record.documents?.resume,evidence=record.evidence;
-      return /^[\w-]+$/.test(record.id || "") && evidence?.reviewedVersionsConfirmed===true && ["candidate_report","observed_confirmation"].includes(evidence.kind) && doc?.id===version.id && doc.hash===version.hash && doc.path===version.path && version.path.startsWith(`jobs/${role.id}/submitted/${record.id}/resume/`);
+      const doc=record.documents?.[kind],evidence=record.evidence;
+      return /^[\w-]+$/.test(record.id || "") && evidence?.reviewedVersionsConfirmed===true && ["candidate_report","observed_confirmation"].includes(evidence.kind) && (!doc?.kind || doc.kind===kind) && doc?.id===version.id && doc.hash===version.hash && doc.path===version.path && version.path.startsWith(`jobs/${role.id}/submitted/${record.id}/${kind}/`);
     });
   }
+  function submittedVersion(role,version) { return submittedDocument(role,version,"resume"); }
   function patch(state, id, payload) {
     current(state, payload.revision);
     if (Object.keys(payload).some(k => !["revision","interest","notes","application"].includes(k))) fail("Unsupported personal tracking field.");
@@ -133,7 +134,7 @@
       for (const [kind,entry] of Object.entries(review.documents)) {
         const version=(role.documentVersions || []).find(v=>v.id===entry.id);
         if (!version || version.kind!==kind || role.currentDocuments?.[kind]!==entry.id || version.path!==entry.path || version.hash!==entry.hash || await hash(await (await fileAt(directory,entry.path)).arrayBuffer())!==entry.hash) return false;
-        if (/\.(pdf|docx|doc|rtf|txt)$/i.test(entry.path) && (review.checks.rendered!==true || review.checks.extractedText!==true)) return false;
+        if (/\.(pdf|docx|doc|rtf|odt|txt)$/i.test(entry.path) && (review.checks.rendered!==true || review.checks.extractedText!==true)) return false;
       }
       return true;
     } catch { return false; }
@@ -145,21 +146,23 @@
       role.reviewNeeded=role.reviewNeeded===true || (!!role.review && !role.reviewCurrent);
       for (const doc of [...(role.documentVersions || []),...(role.resumeVersions || [])]) {
         const kind=doc.kind || ((role.resumeVersions||[]).some(v=>v.id===doc.id)?"resume":"attachment");
-        const approved=role.reviewCurrent && role.review.documents?.[kind]?.id===doc.id && role.review.documents[kind].hash===doc.hash;
+        const reviewed=role.review?.documents?.[kind];
+        const approved=role.reviewCurrent && doc.kind===kind && reviewed?.id===doc.id && reviewed.path===doc.path && reviewed.hash===doc.hash;
         if(doc.status==="approved" && !approved)doc.status="needs review";
-        if(doc.status==="submitted" && !submittedVersion(role,doc) && kind==="resume")doc.status="unconfirmed copy";
+        if(doc.status==="submitted" && !submittedDocument(role,doc,kind))doc.status="unconfirmed copy";
         const title=kind==="resume"?"Resume":kind==="cover_letter"?"Cover letter":"Attachment";
-        doc.label=title+" ("+(doc.status || "working")+")";
+        const identity=[doc.path.split("/").at(-1),doc.id].filter(Boolean).join(" · ");
+        doc.label=title+" ("+(doc.status || "working")+") · "+identity;
       }
       for(const material of role.materials||[]){
         material.linkKind=/brief/i.test(material.label || "")?"posting_brief":/original posting/i.test(material.label || "")||material.path.includes("/postings/")?"posting_snapshot":"file";
         material.label=material.linkKind==="posting_brief"?"Posting brief":material.linkKind==="posting_snapshot"?"Saved posting":"Saved file";
       }
       role.quickLinks=[];
-      for (const [kind,title] of [["resume","Resume"],["cover_letter","Cover letter"]]) {
+      for (const kind of ["resume","cover_letter"]) {
         const versions=(role.documentVersions || []).filter(v=>v.kind===kind && v.status!=="submitted");
         const doc=versions.find(v=>v.id===role.currentDocuments?.[kind]) || versions.at(-1);
-        if (doc && safePath(doc.path)) role.quickLinks.push({label:title+" ("+(doc.status || "working")+")",path:doc.path});
+        if (doc && safePath(doc.path)) role.quickLinks.push({label:doc.label,path:doc.path});
       }
       if (!(role.payPeriod==="annual" && ["base","base salary"].includes(role.payBasis) && /^[A-Z]{3}$/.test(role.payCurrency || "") && Number.isFinite(role.payMin) && Number.isFinite(role.payMax) && role.payMin>=0 && role.payMax>=role.payMin)) {role.payMin=null;role.payMax=null;}
     }
@@ -174,7 +177,7 @@
       if(this.pendingCopy && stable(parsed)!==stable(this.pendingCopy.state))fail("Your pending copy has not been reconciled. Keep it for your agent, or explicitly discard it first.");
       const view=await project(parsed,directory);
       this.state=parsed;this.baseline=text;this.handle=directory?handle:null;this.directory=directory;this.view=view;this.sourceMode=directory?"folder":"file";
-      if(directory)this.pendingCopy=null;
+      this.pendingCopy=null;
       return parsed;
     }
     async openSnapshot(text){await this.openFile(new File([text],"tracker.json"));this.sourceMode="snapshot";return this.view;}
@@ -191,34 +194,14 @@
     async save(next){
       validate(next);
       if(!this.state || next.workspaceId!==this.state.workspaceId || next.revision!==this.state.revision+1)fail("The tracker changed. Refresh and review your draft before saving.");
-      const text=JSON.stringify(next,null,2)+"\n";
       if(this.pendingCopy)fail("Reconcile the pending copy with your agent before another save.");
-      if(!this.handle || !this.directory){
-        const changes=[];
-        for(const role of next.roles){const before=this.state.roles.find(r=>r.id===role.id);for(const field of ["rank","interest","notes","application","applicationHistory","submissions"]){if(stable(before?.[field]??null)!==stable(role[field]??null))changes.push({roleId:role.id,field,before:before?.[field]??null,after:role[field]??null});}}
-        const handoff={schemaVersion:1,type:"job-hunt-tracker-handoff",workspaceId:next.workspaceId,baseRevision:this.state.revision,baselineHash:await hash(this.baseline),changes,recordedAt:new Date().toISOString()};
-        const copy=JSON.stringify(handoff,null,2)+"\n";
-        this.pendingCopy={text:copy,state:clone(next),baseline:this.baseline,handoff};return {status:"copy_required",text:copy,state:clone(next)};
-      }
-      const check=async()=>{if(await (await this.handle.getFile()).text()!==this.baseline)fail("The tracker changed. Refresh and review your draft before saving.");};
-      await check();
-      if(this.directory){
-        const backups=await this.directory.getDirectoryHandle("backups",{create:true});
-        const backup=await backups.getFileHandle("tracker-r"+this.state.revision+"-"+crypto.randomUUID()+".json",{create:true});
-        const writer=await backup.createWritable();try{await writer.write(this.baseline);await writer.close();}catch(e){try{await writer.abort();}catch{}throw e;}
-      }
-      await check();
-      const writer=await this.handle.createWritable();
-      try {await writer.write(text);await writer.close();} catch(e){try{await writer.abort();}catch{}throw e;}
-      this.state=clone(next);this.baseline=text;
-      let snapshotUpdated=false;
-      try{
-        const htmlHandle=await this.directory.getFileHandle("index.html");
-        const html=snapshotHTML(await (await htmlHandle.getFile()).text(),next);
-        const output=await htmlHandle.createWritable();
-        try{await output.write(html);await output.close();snapshotUpdated=true;}catch(error){try{await output.abort();}catch{}throw error;}
-      }catch{}
-      return {status:"saved",text,state:this.state,snapshotUpdated};
+      // Standalone/folder views hand changes to the agent. Only the local helper
+      // writes tracker.json, using its shared exclusive lock and atomic replace.
+      const changes=[];
+      for(const role of next.roles){const before=this.state.roles.find(r=>r.id===role.id);for(const field of ["rank","interest","notes","application","applicationHistory","submissions"]){if(stable(before?.[field]??null)!==stable(role[field]??null))changes.push({roleId:role.id,field,before:before?.[field]??null,after:role[field]??null});}}
+      const handoff={schemaVersion:1,type:"job-hunt-tracker-handoff",workspaceId:next.workspaceId,baseRevision:this.state.revision,baselineHash:await hash(this.baseline),changes,recordedAt:new Date().toISOString()};
+      const copy=JSON.stringify(handoff,null,2)+"\n";
+      this.pendingCopy={text:copy,state:clone(next),baseline:this.baseline,handoff};return {status:"copy_required",text:copy,state:clone(next)};
     }
   }
   function postingLink(role){
