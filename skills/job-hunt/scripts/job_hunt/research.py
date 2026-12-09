@@ -17,7 +17,7 @@ AVAILABILITY={'verified_listing','unlisted','unverified','explicitly_closed'}
 def canonical_url(url):
     p=urlsplit(url)
     query=[(k,v) for k,v in parse_qsl(p.query,keep_blank_values=True) if not k.lower().startswith('utm_') and k.lower() not in ('gh_src','referrer')]
-    return urlunsplit((p.scheme.lower(),p.netloc.lower(),unquote(p.path).rstrip('/'),urlencode(sorted(query)),''))
+    return urlunsplit((p.scheme.lower(),p.netloc.lower(),unquote(p.path).rstrip('/'),urlencode(sorted(query)),p.fragment))
 
 
 def employer_key(value):return ' '.join(value.strip().casefold().split())
@@ -26,12 +26,12 @@ def employer_key(value):return ' '.join(value.strip().casefold().split())
 def resolve_job_identity(observation: dict, roles: list[dict]) -> str | None:
     key=employer_key(observation.get('employerKey') or observation['company']);req=observation.get('requisitionId')
     for r in roles:
-        same_employer=employer_key(r.get('employerKey') or r['company'])==key
+        same_employer=(employer_key(r.get('employerKey') or r['company'])==key or (not (r.get('employerKey') and observation.get('employerKey')) and employer_key(r['company'])==employer_key(observation['company'])))
         existing=r.get('requisitionId')
         if same_employer and req and existing:
             if str(req)==str(existing):return r['id']
             continue
-        if canonical_url(r['url'])==canonical_url(observation['url']):return r['id']
+        if same_employer and canonical_url(r['url'])==canonical_url(observation['url']):return r['id']
     return None
 
 
@@ -86,11 +86,19 @@ def merge_research(state: dict, batch: dict) -> dict:
         if role.get('checkedAt') and datetime.fromisoformat(o['checkedAt'].replace('Z','+00:00')) < datetime.fromisoformat(role['checkedAt'].replace('Z','+00:00')):
             report['warnings'].append(identity+': retained older observation without replacing newer details');continue
         previous=role.get('postingFingerprint')
+        pay_keys={'postedPay','payMin','payMax','payCurrency','payPeriod','payBasis'}
+        if pay_keys.intersection(fields):role.update({k:None for k in pay_keys})
         role.update(fields);role.update(availability=availability,checkedAt=o['checkedAt'],evidence=evidence)
+        role.setdefault('discoveryUrls',[])
+        if o['url'] not in role['discoveryUrls']:role['discoveryUrls'].append(o['url'])
+        if evidence.get('authority')=='employer' and evidence.get('httpStatus')==200:
+            role['url']=evidence['sourceUrl'];role['verifiedEmployerUrl']=evidence['sourceUrl']
         role['employerKey']=employer_key(o.get('employerKey') or role['company'])
         if o.get('requisitionId'):role['requisitionId']=o['requisitionId']
         role['postingCheck']=o['checkedAt']+' · '+availability+' · '+evidence['note']
-        role['postingFingerprint']=o.get('snapshotHash') or fingerprint({'fields':fields,'availability':availability,'evidence':evidence})
+        normalize_pay(role)
+        if o.get('snapshotHash'):role['snapshotHash']=o['snapshotHash']
+        role['postingFingerprint']=fingerprint({'snapshotHash':role.get('snapshotHash'),'fields':{k:role.get(k) for k in sorted(FIELDS)},'availability':availability,'url':role['url']})
         if previous and previous!=role['postingFingerprint']:role['reviewNeeded']=True
         if batch.get('profileFingerprint'):role['profileFingerprint']=batch['profileFingerprint']
         if o.get('snapshotPath'):

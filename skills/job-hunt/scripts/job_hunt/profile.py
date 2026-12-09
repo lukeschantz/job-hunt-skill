@@ -36,6 +36,8 @@ def confirm_profile(root: Path, reviewed: dict, source_refs: list[dict]) -> dict
         raise ValidationError('Candidate review is required: '+json.dumps(issues))
     with workspace_lock(root):
         old = read_json(safe_path(root,'candidate/profile.json'))
+        if reviewed.get('revision') != old.get('revision',0):
+            raise ValidationError('Profile revision changed or was omitted; read and reconcile the current profile before confirming.')
         view = safe_path(root,'candidate/career-record.md')
         if view.exists():
             current_view = hashlib.sha256(view.read_bytes()).hexdigest()
@@ -54,6 +56,7 @@ def confirm_profile(root: Path, reviewed: dict, source_refs: list[dict]) -> dict
         # Store profile first; a view-write failure is detectable and never silently reconciled.
         atomic_json(safe_path(root,'candidate/profile.json'),result)
         view.write_text(markdown,encoding='utf-8')
+        view.chmod(0o600)
         return result
 
 

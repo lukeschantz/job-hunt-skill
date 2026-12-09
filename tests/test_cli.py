@@ -18,7 +18,7 @@ class CLITests(PrivateTest):
         result,_=self.run_cli('export-state','--output',target);self.assertEqual(result.returncode,2)
 
     def test_profile_preferences_and_sources_are_executable_commands(self):
-        inputs=[('profile-confirm',{'profile':{'name':'Morgan Example','confirmed':True,'facts':[{'id':'F1','text':'Coordinated community events','status':'candidate_confirmed','sources':['user']} ]},'sources':[{'id':'user','kind':'candidate_report'}]}),('preferences-save',{'confirmed':True,'roleFamilies':['operations'],'locations':['UK'],'compensation':None,'schedule':None}),('sources-save',{'confirmed':True,'selections':[{'sourceId':'vc-platform','enabled':True,'priority':1,'query':'operations'}],'privateSources':[]})]
+        inputs=[('profile-confirm',{'profile':{'name':'Morgan Example','confirmed':True,'revision':0,'facts':[{'id':'F1','text':'Coordinated community events','status':'candidate_confirmed','sources':['user']} ]},'sources':[{'id':'user','kind':'candidate_report'}]}),('preferences-save',{'confirmed':True,'roleFamilies':['operations'],'locations':['UK'],'compensation':None,'schedule':None}),('sources-save',{'confirmed':True,'selections':[{'sourceId':'vc-platform','enabled':True,'priority':1,'query':'operations'}],'privateSources':[]})]
         for command,data in inputs:
             path=self.root.parent/(command+'.json');path.write_text(json.dumps(data));result,_=self.run_cli(command,'--input',path);self.assertEqual(result.returncode,0,result.stderr)
         result,run=self.run_cli('research-start');self.assertEqual(result.returncode,0,result.stderr);self.assertIn('token',run)

@@ -16,7 +16,9 @@ from job_hunt.documents import register_document
 
 
 def create_demo(root):
-    root=Path(root);init_workspace(root)
+    root=Path(root)
+    if root.exists() and any(root.iterdir()):raise ValueError('Demo requires a new or empty folder; existing workspaces are preserved.')
+    init_workspace(root)
     example=ROOT/'examples/fictional-candidate'
     payload=json.loads((example/'profile-input.json').read_text());confirm_profile(root,payload['profile'],payload['sources'])
     write_preferences(root,json.loads((example/'preferences.json').read_text()));save_selection(root,json.loads((example/'sources.json').read_text()))

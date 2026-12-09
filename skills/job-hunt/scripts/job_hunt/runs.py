@@ -78,7 +78,7 @@ def record_schedule(root: Path, receipt: dict) -> dict:
     request=read_json(safe_path(root,'candidate/preferences.json')).get('schedule')
     if receipt['status']=='verified_native':
         require_confirmed(root)
-        if not request or not receipt.get('nativeId') or not receipt.get('evidence') or receipt.get('confirmedOptIn') is not True:raise ValidationError('Native setup needs explicit opt-in, requested schedule and actual host ID/evidence.')
+        if not request or request.get('cadence')=='manual' or not receipt.get('nativeId') or not receipt.get('evidence') or receipt.get('confirmedOptIn') is not True:raise ValidationError('Native setup needs explicit opt-in, requested schedule and actual host ID/evidence.')
     state=load_state(root)
     def apply(s):
         if s.get('schedule'):s.setdefault('scheduleHistory',[]).append(s['schedule'])
@@ -90,4 +90,4 @@ def schedule_is_current(root: Path) -> bool:
     from .profile import fingerprint
     receipt=load_state(root).get('schedule',{})
     current=read_json(safe_path(root,'candidate/preferences.json')).get('schedule')
-    return bool(current and receipt.get('status')=='verified_native' and receipt.get('confirmedOptIn') is True and receipt.get('nativeId') and receipt.get('scheduleFingerprint')==fingerprint(current))
+    return bool(current and current.get('cadence')!='manual' and receipt.get('status')=='verified_native' and receipt.get('confirmedOptIn') is True and receipt.get('nativeId') and receipt.get('scheduleFingerprint')==fingerprint(current))

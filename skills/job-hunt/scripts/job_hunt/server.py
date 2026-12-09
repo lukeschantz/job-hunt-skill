@@ -12,7 +12,8 @@ from uuid import uuid4
 from .store import load_state as load_workspace_state, update_state as update_workspace_state, RevisionConflict, ValidationError, safe_path
 from .workspace import SKILL_ROOT
 from .research import normalize_pay
-from .documents import current_review
+from .documents import current_review, file_hash
+from .profile import fingerprint
 TRACKER_DIR = SKILL_ROOT / 'assets/tracker'
 ASSETS = {
     '/': ('index.html', 'text/html; charset=utf-8'),
@@ -104,6 +105,9 @@ class TrackerServer(ThreadingHTTPServer):
             application = validate_application(changes['application'], versions)
             previous = role.get('application', {})
             saved = {**previous, **application}
+            if ((saved.get('status')=='applied' and previous.get('status')!='applied')
+                or any(k in application and application[k]!=previous.get(k) for k in ('submittedAt','resumeVersionId'))):
+                raise RequestError(400, 'Ask your agent to record this submission with exact document versions or versions unknown, then refresh. Submission evidence is preserved separately.')
             if saved.get('status') == 'interview' or saved.get('firstInterviewAt'):
                 if application.get('interviewOutcome') == 'not_reached':
                     raise RequestError(400, 'An interview stage or date already records that an interview was reached.')
@@ -270,7 +274,8 @@ class TrackerHandler(BaseHTTPRequestHandler):
             apply = lambda state: self.server.patch_role(state, role_id, payload)
         else:
             raise RequestError(404, 'Page not found.')
-        self.send_json(200, self.server.update_state(payload['revision'], apply))
+        self.server.update_state(payload['revision'], apply)
+        self.send_json(200, tracker_view(self.server))
 
     def read_json(self):
         if self.headers.get_content_type() != 'application/json':
@@ -327,10 +332,20 @@ class TrackerHandler(BaseHTTPRequestHandler):
 
 def tracker_view(server):
     state = copy.deepcopy(server.load_state())
+    state['workspacePath']=str(server.root)
     for role in state['roles']:
         normalize_pay(role)
         review_stale = bool(role.get('review')) and not current_review(server.root,role)
         if review_stale: role['reviewNeeded']=True
+        reviewed=role.get('review',{}).get('documents',{})
+        for doc in role.get('documentVersions',[])+role.get('resumeVersions',[]):
+            if doc.get('status')!='approved':continue
+            entry=reviewed.get(doc.get('kind'),{})
+            try:valid=not review_stale and entry.get('id')==doc['id'] and entry.get('hash')==doc.get('hash') and file_hash(safe_path(server.root,doc['path']))==doc.get('hash')
+            except (OSError,ValueError):valid=False
+            if not valid:
+                doc['status']='needs review'
+                doc['label']=doc.get('label','Document').replace('(approved)','(needs review)')
         links=[]
         for kind, title in [('resume','Resume'),('cover_letter','Cover letter')]:
             docs=[v for v in role.get('documentVersions',[]) if v.get('kind')==kind and v.get('status')!='submitted']
@@ -342,6 +357,7 @@ def tracker_view(server):
                 doc=docs[-1] if docs else None; label=title+' (working)'
             if doc and server.resolve_document(doc['path']): links.append({'label':label,'path':doc['path']})
         role['quickLinks']=links
+    state['viewFingerprint']=fingerprint(state)
     return state
 
 

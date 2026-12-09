@@ -100,7 +100,7 @@ def record_submission(root: Path, job_id: str, evidence: dict) -> dict:
             for kind,entry in role['review']['documents'].items():
                 source=safe_path(root,entry['path']);content=source.read_bytes()
                 if hashlib.sha256(content).hexdigest()!=entry['hash']:raise ValidationError('Submitted document bytes changed.')
-                relative=f'jobs/{job_id}/submitted/{submission_id}/{source.name}'
+                relative=f'jobs/{job_id}/submitted/{submission_id}/{kind}/{source.name}'
                 target=safe_path(root,relative);target.parent.mkdir(parents=True,exist_ok=True)
                 with target.open('xb') as f:f.write(content)
                 record={'id':submission_id+'-'+kind,'kind':kind,'path':relative,'hash':entry['hash'],'status':'submitted','label':('Resume' if kind=='resume' else 'Cover letter' if kind=='cover_letter' else 'Attachment')+' (submitted)'}
@@ -110,4 +110,11 @@ def record_submission(root: Path, job_id: str, evidence: dict) -> dict:
         role.setdefault('submissions',[]).append(record)
         role.setdefault('application',{}).update(status='applied',submittedAt=evidence['submittedAt'],source=evidence['kind'],resumeVersionId=documents.get('resume',{}).get('id'))
         role.setdefault('events',[]).append({'type':'applied','source':evidence['kind'],'at':utcnow(),'submissionId':submission_id})
-    return update_state(root,state['revision'],apply)
+    try:
+        return update_state(root,state['revision'],apply)
+    except Exception:
+        import shutil
+        archive=safe_path(root,f'jobs/{job_id}/submitted/{submission_id}')
+        if archive.exists():shutil.rmtree(archive)
+        raise
+

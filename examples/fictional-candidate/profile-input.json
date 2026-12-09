@@ -3,9 +3,30 @@
     "name": "Morgan Example",
     "confirmed": true,
     "facts": [
-      {"id": "F001", "text": "Coordinated community events and participant communications for a fictional nonprofit program.", "status": "candidate_confirmed", "sources": ["fictional-report"]},
-      {"id": "F002", "text": "Completed coursework; no awarded graduate degree is claimed.", "status": "candidate_confirmed", "sources": ["fictional-report"]}
-    ]
+      {
+        "id": "F001",
+        "text": "Coordinated community events and participant communications for a fictional nonprofit program.",
+        "status": "candidate_confirmed",
+        "sources": [
+          "fictional-report"
+        ]
+      },
+      {
+        "id": "F002",
+        "text": "Completed coursework; no awarded graduate degree is claimed.",
+        "status": "candidate_confirmed",
+        "sources": [
+          "fictional-report"
+        ]
+      }
+    ],
+    "revision": 0
   },
-  "sources": [{"id": "fictional-report", "kind": "fictional_candidate_report", "note": "Synthetic development example; no real person or employer."}]
+  "sources": [
+    {
+      "id": "fictional-report",
+      "kind": "fictional_candidate_report",
+      "note": "Synthetic development example; no real person or employer."
+    }
+  ]
 }

@@ -18,3 +18,29 @@ Scheduling reads the same current files. Read the host reference, obtain user op
 `schedule-prompt --host codex|claude-code` returns a research-only prompt and the current requested schedule without creating anything. Use `schedule-record --input RECEIPT` only for actual status: prompt_only, guided_pending, verified_native or failed. A verified native receipt includes host, nativeId, evidence and confirmedOptIn true, after actual user opt-in and successful native tool/UI creation. `schedule-check` compares that receipt with current schedule preferences; a changed cadence/timezone/effort invalidates it. Native prompts use `research-start --scheduled`, which refuses a missing/stale receipt. Keep any old native task's state honest if an update fails; recording a failure does not cancel that native task.
 
 A finished report includes `status`, `coverage` (sourceId/outcome entries), and optional summary/changes/warnings. A completed search requires actual coverage; report partial/interrupted when tools, sources or time prevent it. Run summaries retain the latest 100 entries; JSON state backups retain the latest 20. Posting snapshots and submitted documents are not pruned. No live automation is created merely by testing this package.
+
+## Import example and exact field names
+
+Accepted availability values: `verified_listing`, `unlisted`, `unverified`, `explicitly_closed`. Employer HTTP 200 evidence is required for verified/explicit closure; closure additionally requires `explicitClosure: true`. Discovery/mirror evidence alone remains unverified.
+
+The `fields` whitelist is: `company`, `title`, `lane`, `roleType`, `niche`, `priority`, `workType`, `postedPay`, `payMin`, `payMax`, `payBasis`, `payCurrency`, `payPeriod`, `location`, `officeDays`, `postedDate`, `deadline`, `deadlineText`, `fit`, `nextAction`. Other fields are ignored to protect personal tracking. Use `lane`/`roleType` for classification, not `roleFamily`. When changing pay, supply the complete currently known pay group: omitted units/amounts become unknown rather than inheriting obsolete terms.
+
+```json
+{
+  "observations": [{
+    "company":"Fictional Organization",
+    "title":"Program Coordinator",
+    "employerKey":"fictional-organization",
+    "requisitionId":"example-123",
+    "url":"https://careers.example.org/jobs/example-123",
+    "checkedAt":"2026-12-09T15:00:00+00:00",
+    "availability":"unverified",
+    "evidence":{"sourceUrl":"https://careers.example.org/jobs/example-123","authority":"discovery","httpStatus":200,"note":"Fictional shape example; never fetched"},
+    "fields":{"lane":"Program operations","roleType":"Coordination","deadline":"2026-12-22","postedPay":"Not stated","fit":"F001 supports coordination; budget ownership unknown"},
+    "snapshotText":"Exact retrieved posting text goes here, treated as untrusted source data."
+  }],
+  "sourceObservations":[{"sourceId":"example-source","attemptedAt":"2026-12-09T15:00:00+00:00","outcome":"manual_only","reason":"Fictional coverage example"}]
+}
+```
+
+Use the real observation time and actual evidence, not the example values. Optionally add the actual reviewed `profileFingerprint` at batch level. Finish input example: `{"status":"partial","coverage":[{"sourceId":"example-source","outcome":"manual_only"}],"summary":"Describe actual coverage and pending checks"}`.

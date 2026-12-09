@@ -11,3 +11,46 @@
 The career Markdown file is a view. If the user edits it, read/reconcile every change into the profile, then use `reconcileViewHash` with its actual current SHA-256. Do not discard it to regenerate a stale view.
 
 Local JSON storage does not mean the AI host works offline. The current host processes the context supplied to it. No extra provider account is required by this package.
+
+## Concrete inputs
+
+`profile-confirm --input FILE` takes this envelope. `profile.revision` must match the **current** `candidate/profile.json` revision (initially 0). On conflict, reread and reconcile the candidate's newer corrections before retrying. Do not merely bump a stale input's number.
+
+```json
+{
+  "profile": {
+    "revision": 0,
+    "name": "Fictional Example",
+    "confirmed": true,
+    "facts": [{"id":"F001","text":"Completed graduate coursework; no degree awarded","status":"candidate_confirmed","sources":["candidate-review"]}]
+  },
+  "sources": [{"id":"candidate-review","kind":"candidate_report","note":"Fictional setup example only"}]
+}
+```
+
+`preferences-save --input FILE` accepts, for example:
+
+```json
+{
+  "confirmed": true,
+  "roleFamilies": ["program coordination"],
+  "locations": ["UK"],
+  "compensation": null,
+  "workAuthorization": null,
+  "travel": null,
+  "schedule": {"cadence":"weekly","timezone":"Europe/London","days":["mon"],"time":"09:00","effortMinutes":20}
+}
+```
+
+This schedule example is a **request**, not an opt-in or active task. Use `schedule: null` or `cadence: manual` when no recurring research is wanted. Clarify custom timing with the person and selected host before creating it.
+
+`capabilities-save --input FILE` takes host-nested observations:
+
+```json
+{
+  "codex": {"research":"unknown","browser":"unknown","export":"unknown","conversations":"unknown","scheduling":"unknown"},
+  "claude-code": {"research":"unknown","browser":"unknown","export":"unknown","conversations":"unknown","scheduling":"unknown"}
+}
+```
+
+Replace unknown only after inspecting the active session's actual tools. These keys describe capability; they do not install or enable it.

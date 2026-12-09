@@ -41,9 +41,11 @@ def init_workspace(root: Path) -> WorkspacePaths:
             raise ValueError('Existing folder is not a complete workspace; preserve it and choose a new folder.')
         if json.loads(required[0].read_text(encoding='utf-8')).get('schemaVersion') != 1:
             raise ValueError('Unsupported workspace schema; no files changed.')
+        root.chmod(0o700)
         return paths
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
-    for name in ('candidate/originals', 'search', 'jobs', 'runs', 'backups'):
+    root.chmod(0o700)
+    for name in ('candidate','candidate/originals', 'search', 'jobs', 'runs', 'backups'):
         (root/name).mkdir(parents=True, exist_ok=True, mode=0o700)
     identity = str(uuid4())
     private_write(root/'workspace.json', {'schemaVersion': 1, 'workspaceId': identity, 'createdAt': utcnow(), 'capabilities': {}})

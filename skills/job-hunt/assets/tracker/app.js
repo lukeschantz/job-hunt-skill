@@ -108,7 +108,7 @@ async function refreshInBackground() {
   refreshing = true;
   try {
     const latest = await request("/api/tracker", { cache: "no-store" });
-    if (!canRefresh() || latest.revision <= state.revision) return;
+    if (!canRefresh() || latest.viewFingerprint === state.viewFingerprint) return;
     state = latest;
     fillFilters();
     render();
@@ -296,7 +296,7 @@ function sorted(roles) {
     priority: comparePriority,
     found: (a, b) => day(b.foundDate).localeCompare(day(a.foundDate)),
     deadline: (a, b) => (day(a.deadline) || "9999").localeCompare(day(b.deadline) || "9999"),
-    pay: (a, b) => (annualBounds(b)?.[1] ?? -Infinity) - (annualBounds(a)?.[1] ?? -Infinity),
+    pay: (a, b) => (a.payCurrency || 'ZZZ').localeCompare(b.payCurrency || 'ZZZ') || ((annualBounds(b)?.[1] ?? -Infinity) - (annualBounds(a)?.[1] ?? -Infinity)),
     company: (a, b) => a.company.localeCompare(b.company) || a.title.localeCompare(b.title),
     interest: (a, b) => byInterest.indexOf(a.interest) - byInterest.indexOf(b.interest),
     stage: (a, b) => byStage.indexOf(stageOf(a)) - byStage.indexOf(stageOf(b)),
@@ -528,13 +528,14 @@ function renderEditor(role) {
     wrappedControl("Résumé used", selectInput("resumeVersionId", values.resumeVersionId, versionSelect(role, values.resumeVersionId)), true),
   );
 
+  fields.append(element("p", "To record a submission or change its résumé/date, ask your agent to record the actual submitted versions (or versions unknown). Then refresh here.", "full-width"));
   const version = element("details", undefined, "resume-choice full-width");
   version.open = Boolean(values.versionLabel || values.versionPath || values.versionFamily);
   version.append(element("summary", "Add a résumé version"));
   const versionFields = element("div", undefined, "edit-fields resume-choice-inner");
   versionFields.append(
     wrappedControl("Version label", input("versionLabel", values.versionLabel), true),
-    wrappedControl("Path relative to Resume/Jobs", input("versionPath", values.versionPath), true),
+    wrappedControl("Path relative to private workspace", input("versionPath", values.versionPath), true),
     wrappedControl("Résumé family", selectInput("versionFamily", values.versionFamily,
       [["", "Unspecified"], ...(state.resumeFamilies || []).map(family => [family.id, family.label])]), true),
   );
@@ -642,7 +643,7 @@ function renderDetails() {
     ...(role.quickLinks || []).map(link => fileLink(link.label, link.path)),
   ]);
   const handoff = button("Copy preparation prompt", "secondary", async () => {
-    const prompt = `Use the job-hunt skill with my existing private workspace to prepare job ${role.id} (${role.company} — ${role.title}). Read current files and review status before drafting; create a focused job conversation if supported.`;
+    const prompt = `Use the job-hunt skill with private workspace ${JSON.stringify(state.workspacePath)} (workspace ID ${state.workspaceId}) to prepare job ${role.id} (${role.company} — ${role.title}). Read current files and review status before drafting; create a focused job conversation if supported.`;
     try { await navigator.clipboard.writeText(prompt); displayNotice("Preparation prompt copied. Paste it into your agent."); }
     catch { displayNotice(prompt); }
   });
@@ -802,11 +803,12 @@ function barChart(entries) {
 function salaryBand(role) {
   const annual = annualBounds(role);
   if (!annual) return "Annual range unavailable";
-  if (annual[0] < 150000) return "Under $150k";
-  if (annual[0] < 200000) return "$150k to $199k";
-  if (annual[0] < 250000) return "$200k to $249k";
-  if (annual[0] < 300000) return "$250k to $299k";
-  return "$300k and up";
+  const currency = role.payCurrency;
+  if (annual[0] < 150000) return `${currency} under 150k`;
+  if (annual[0] < 200000) return `${currency} 150k to 199k`;
+  if (annual[0] < 250000) return `${currency} 200k to 249k`;
+  if (annual[0] < 300000) return `${currency} 250k to 299k`;
+  return `${currency} 300k and up`;
 }
 
 function renderFunnel(roles, applications) {
