@@ -21,7 +21,7 @@ Approaches considered: a palette-only change leaves workflow failures unaddresse
 - [x] Dark default, sun/moon toggle, remembered choice, keyboard focus, text contrast and narrow/desktop layouts. Native zoom remains separately unqualified.
 - [x] Real browser checks in a separate synthetic workspace; actual form filling uses a local controlled fixture, never a real application.
 - [x] Large-list browser load and API persistence are measured separately.
-- [ ] Exact archive members, committed hashes, empty templates and privacy scan after fixes.
+- [x] Exact archive members, committed hashes, empty templates and privacy scan after fixes.
 
 Record each result as passed, failed or blocked with evidence. Existing unit/API counts do not substitute for visible browser behavior. Native host integrations and browser actions that cannot be exercised retain explicit qualification limits. Keep real candidate files and private audit evidence out of the sharing archive.
 
