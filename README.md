@@ -33,4 +33,4 @@ Your private folder holds candidate records, search preferences, jobs, documents
 
 Share [this repository](https://github.com/lukeschantz/job-hunt-skill) and the setup request above. The agent handles retrieval, installation and onboarding. Keep candidate records, tracker workspaces and application documents in the separate private Job Hunt folder.
 
-See the [design](docs/design.md), [plan](docs/plan.md), [verification record](docs/verification.md) and [package list](package-files.txt). Published for use with an agent; see the verification record for tested workflows and remaining host-specific checks. A software license has not yet been selected.
+See the [design](docs/design.md), [plan](docs/plan.md), [verification record](docs/verification.md) and [package list](package-files.txt). Published for use with an agent; see the verification record for tested workflows and remaining host-specific checks. Licensed under the [MIT License](LICENSE).

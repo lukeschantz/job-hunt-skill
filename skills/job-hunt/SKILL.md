@@ -1,5 +1,6 @@
 ---
 name: job-hunt
+license: MIT
 description: Use when a person wants to set up a private job hunt, research vacancies, use an HTML job tracker, tailor resumes and cover letters, or prepare human-reviewed applications in Codex or Claude Code.
 ---
 
