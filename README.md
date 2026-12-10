@@ -4,9 +4,11 @@ A skill for people who already use **Codex or Claude Code**. Talk to your agent 
 
 ## Get started
 
-Give this package to your agent and ask:
+Open Codex or Claude Code and give your agent this request:
 
-> Install Job Hunt and walk me through setting up my job search.
+> Install the Job Hunt skill from https://github.com/lukeschantz/job-hunt-skill (the skill is in skills/job-hunt), then walk me through setting up my job search.
+
+Your agent retrieves the repository and installs the skill for your host. You do not need to download a ZIP or run setup commands.
 
 The agent walks through your current resume, the work you want, compensation and practical constraints. It creates your private Job Hunt folder and researches appropriate sources.
 
@@ -29,6 +31,6 @@ Your private folder holds candidate records, search preferences, jobs, documents
 
 ## Review and sharing
 
-Share `job-hunt-skill.zip`. The recipient gives the archive to Codex or Claude Code with the setup request above; their agent handles installation and onboarding. Candidate records and test workspaces are excluded from the archive.
+Share [this repository](https://github.com/lukeschantz/job-hunt-skill) and the setup request above. The agent handles retrieval, installation and onboarding. Keep candidate records, tracker workspaces and application documents in the separate private Job Hunt folder.
 
-See the [design](docs/design.md), [plan](docs/plan.md), [verification record](docs/verification.md) and [package list](package-files.txt). Prepared for private sharing; license selection and public publication remain separate decisions.
+See the [design](docs/design.md), [plan](docs/plan.md), [verification record](docs/verification.md) and [package list](package-files.txt). Published for use with an agent; see the verification record for tested workflows and remaining host-specific checks. A software license has not yet been selected.
